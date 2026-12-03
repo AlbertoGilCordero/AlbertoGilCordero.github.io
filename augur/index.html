@@ -149,7 +149,7 @@ async function onSession(sess){
   if(!sess){AUTH.state="out";render();return}
   ME=sess.user.id;AUTH.email=sess.user.email||"";const r=await sb.rpc("augur_role");ROLE=r&&r.data?r.data:null;
   if(!ROLE){AUTH.state="pending";render();return}
-  AUTH.state="in";db=webDb();listen();await load();setInterval(load,90000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});if(ROLE==="admin")loadMembers()}
+  AUTH.state="in";db=webDb();listen();await load();setTimeout(()=>{if(wanted().some(x=>!S.tickers[x]||S.tickers[x].vol==null))refreshPrices()},800);setInterval(load,90000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});if(ROLE==="admin")loadMembers()}
 async function webBoot(){WEB=true;if(!window.supabase){AUTH.state="err";render();return}
   sb=window.supabase.createClient(AUGUR_WEB.url,AUGUR_WEB.key);
   sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){AUTH.recover=true;render()}});
@@ -268,12 +268,12 @@ function srcScore(e){const a=(e.sources||[]).filter(x=>https(x.u));if(!a.length)
 function srcHtml(e){const a=(e.sources||[]).filter(x=>https(x.u));if(!a.length)return"";const n={};a.forEach(x=>{const t=tierOf(x);n[t]=(n[t]||0)+1});
   return `<div class="src"><div style="margin-bottom:4px;color:var(--tx)">Fuentes: ${Object.keys(TIER).filter(t=>n[t]).map(t=>`<span class="t-${t}" style="margin-right:12px"><i class="dot"></i>${n[t]} ${TIER[t][0].toLowerCase()}</span>`).join("")}</div>${a.map(x=>`<a class="t-${tierOf(x)}" href="${esc(x.u)}" target="_blank" rel="noopener"><i class="dot"></i>${esc(x.t||"fuente")}</a>`).join("")}</div>`}
 function remain(e){const ds=directs(e).filter(t=>t.vol);if(!ds.length)return null;const g=ds.reduce((a,t)=>a+t.vol,0)/ds.length*0.199,pr=pricedOf(e),ca=credAdj(e);return{up:1.28*g*(1-pr/100)*(ca/100)*2,dn:-1.28*g*(0.5+pr/200)}}
-function expectHtml(e){const ca=credAdj(e),up=[],dn=[];(e.tickers||[]).forEach(x=>{const sym=String(x.sym||"").toUpperCase(),t=S.tickers[sym],down=x.dir?x.dir==="baja":x.role==="perdedor";let est=null;
-    if(t&&t.vol){const sg=down?-1:1,a=t.chg5!=null?sg*t.chg5/(t.vol*0.141):0,b=t.chg21!=null?sg*t.chg21/(t.vol*0.289):0,pz=clamp(Math.max(a,b)/3,0,1);est=Math.round(1.28*t.vol*0.199*(1-pz)*(ca/100)*2*(x.role==="derivada"?0.5:1))}
-    (down?dn:up).push(`<button class="tk" data-a="tk" data-s="${esc(sym)}" title="${esc(x.why||"")}">${esc(sym)} <span class="${est==null?"mu":est<3?"mu":down?"dn":"up"}">${est==null?"":est<3?"ya hecho":(down?"−":"+")+est+" %"}</span></button>`)});
-  if(!up.length&&!dn.length)return"";const row=(l,c,a)=>a.length?`<div class="chips" style="align-items:center;margin-top:6px"><b class="${c}" style="width:92px;font-size:13.5px">${l}</b>${a.join("")}</div>`:"";
+function expectHtml(e){const up=[],dn=[];(e.tickers||[]).forEach(x=>{const sym=String(x.sym||"").toUpperCase(),t=S.tickers[sym],down=x.dir?x.dir==="baja":x.role==="perdedor";let v="";
+    if(t&&t.vol){const sd=t.vol/100*0.199,q=z=>Math.round((down?1-Math.exp(-z*sd):Math.exp(z*sd)-1)*100),sg=down?"−":"+",c=down?"dn":"up";v=` <span class="${c}">${sg}${q(1.2816)} %</span> <b class="${c}">${sg}${q(1.96)} %</b>`}
+    (down?dn:up).push(`<button class="tk" data-a="tk" data-s="${esc(sym)}" title="${esc(x.why||"")}${t&&t.chg5!=null?" · ya lleva "+pct(t.chg5,0)+" en 5 sesiones":""}">${logo(sym,"s")}${esc(sym)}${v||' <span class="mu">sin datos</span>'}</button>`)});
+  if(!up.length&&!dn.length)return"";const row=(l,c,a)=>a.length?`<div class="chips" style="align-items:center;margin-top:8px"><b class="${c}" style="width:92px;font-size:13.5px">${l}</b>${a.join("")}</div>`:"";
   const lead=S.tickers[String(((e.tickers||[])[0]||{}).sym||"").toUpperCase()];
-  return `<div class="xp"><div><div class="mu" style="font-size:12.5px">Qué se espera si la noticia se cumple (recorrido orientativo a 10 sesiones)</div>${row("▲ Suben","up",up)}${row("▼ Bajan","dn",dn)}</div>${lead?spark(lead.c):""}</div>`}
+  return `<div class="xp"><div><div class="mu" style="font-size:12.5px">Si la noticia se cumple, a 10 sesiones: escenario <span style="color:var(--tx)">optimista</span> y <b style="color:var(--tx)">superoptimista</b> de cada valor</div>${row("▲ Suben","up",up)}${row("▼ Bajan","dn",dn)}</div>${lead?spark(lead.c):""}</div>`}
 const PHW={rumor:1,amplificacion:.85,confirmado:.45,desmentido:.05,agotado:.05};
 const earlyOf=e=>Math.round((100-pricedOf(e))*(PHW[e.phase]==null?.5:PHW[e.phase])*(0.5+credAdj(e)/200));
 const tone=e=>e.phase==="desmentido"||e.phase==="agotado"?null:Math.round(28+122*clamp(earlyOf(e)/60,0,1));
@@ -384,7 +384,7 @@ function vPortada(){
     ${e.watch?`<div class="note" style="color:var(--tx)"><b>Qué vigilar:</b> ${esc(e.watch)}</div>`:""}
     ${srcHtml(e)}
     ${sample?`<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button data-a="deep" data-s="${esc(e.id)}">Análisis profundo con Claude</button>${S.analyses[e.id]?`<button data-a="deepshow" data-s="${esc(e.id)}">Ver el último (${esc(String(S.analyses[e.id].at).replace("T"," ").slice(0,16))})</button>`:""}</div>`:WEB?`<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pend("analisis",e.id)?`<span class="badge b-rumor">análisis en cola</span>`:`<button data-a="qdeep" data-s="${esc(e.id)}">Pedir análisis profundo a los agentes</button>`}${S.analyses[e.id]?`<button data-a="deepshow" data-s="${esc(e.id)}">Ver el último (${esc(String(S.analyses[e.id].at).replace("T"," ").slice(0,16))})</button>`:""}</div>`:""}</div></div>`}).join("");
-  h+=`<div class="note">El recorrido estimado sale de la volatilidad de los valores directos, recortado por lo que ya está en precio y por la credibilidad: es una regla orientativa, no una predicción. La fiabilidad de las fuentes combina el tipo de cada fuente independiente: organismo oficial, medio con redacción, persona reputada o cuenta anónima.</div>`;
+  h+=`<div class="note">Optimista es la subida que ese valor solo supera 1 de cada 10 veces en 10 sesiones según su volatilidad reciente; superoptimista, 1 de cada 40. En los que bajan, es la caída equivalente. No tienen en cuenta lo que ya ha subido: pasa el cursor por cada valor para verlo.</div><div class="note">El recorrido estimado sale de la volatilidad de los valores directos, recortado por lo que ya está en precio y por la credibilidad: es una regla orientativa, no una predicción. La fiabilidad de las fuentes combina el tipo de cada fuente independiente: organismo oficial, medio con redacción, persona reputada o cuenta anónima.</div>`;
   if((S.meta.trends||[]).length)h+=`<h2>Tendencias detectadas</h2><div class="card">${S.meta.trends.map(t=>`<div style="margin:5px 0">• ${esc(t)}</div>`).join("")}</div>`;
   return h;
 }
