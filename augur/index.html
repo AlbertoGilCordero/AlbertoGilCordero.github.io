@@ -133,8 +133,8 @@ input,textarea,select{font-family:Inter,sans-serif;background:rgba(7,9,22,.7);bo
 <script>
 "use strict";
 window.AUGUR_WEB={url:"https://khxnjdbisfpkpxpzxdlh.supabase.co",key:"sb_publishable_bvo9_a_8XC-PQfV3vBMp8A_9SJuKIMK"};
-const VIEWS=[["portada","Portada"],["carteras","Carteras"],["simulacion","Simulación"],["real","Cartera real"],["diario","Diario"],["perfil","Perfil"]];
-const S={events:[],tickers:{},ports:{},sim:[],real:[],journal:[],watch:[],calls:[],usage:[],experts:[],requests:[],members:[],analyses:{},cfg:{},meta:{},ready:false,slow:false};
+const VIEWS=[["portada","Portada"],["radar","Radar"],["carteras","Carteras"],["simulacion","Simulación"],["real","Cartera real"],["diario","Diario"],["perfil","Perfil"]];
+const S={events:[],tickers:{},ports:{},sim:[],real:[],journal:[],watch:[],radar:[],calls:[],usage:[],experts:[],requests:[],members:[],analyses:{},cfg:{},meta:{},ready:false,slow:false};
 const PROJECT="khxnjdbisfpkpxpzxdlh";
 const UI={sort:"early",sector:"",shot:null,devil:"",busy:false,loading:false};
 let db=null,sample=null,mcp=null,WEB=false,sb=null,ME=null,ROLE=null,ROWS=[],LS=[],LOADED=false;
@@ -214,7 +214,7 @@ function listen(){
   col("events",a=>S.events=a);
   col("tickers",a=>{S.tickers={};a.forEach(t=>S.tickers[t.id.toUpperCase()]=t)});
   col("portfolios",a=>{S.ports={};a.forEach(p=>S.ports[p.id]=p)});
-  col("sim",a=>S.sim=a);col("real",a=>S.real=a);col("journal",a=>S.journal=a);col("watch",a=>S.watch=a);col("calls",a=>S.calls=a);col("usage",a=>S.usage=a);col("experts",a=>S.experts=a);col("requests",a=>S.requests=a);col("analyses",a=>{S.analyses={};a.forEach(x=>S.analyses[x.id]=x)});
+  col("sim",a=>S.sim=a);col("real",a=>S.real=a);col("journal",a=>S.journal=a);col("watch",a=>S.watch=a);col("calls",a=>S.calls=a);col("usage",a=>S.usage=a);col("experts",a=>S.experts=a);col("requests",a=>S.requests=a);col("radar",a=>S.radar=a);col("analyses",a=>{S.analyses={};a.forEach(x=>S.analyses[x.id]=x)});
   db.doc("meta/config").onSnapshot(s=>{S.cfg=s.exists?s.data():{};done()},err);
   db.doc("meta/state").onSnapshot(s=>{S.meta=s.exists?s.data():{};done()},err);
 }
@@ -428,6 +428,30 @@ function vPortada(){
   if((S.meta.trends||[]).length)h+=`<h2>Tendencias detectadas</h2><div class="card">${S.meta.trends.map(t=>`<div style="margin:5px 0">• ${esc(t)}</div>`).join("")}</div>`;
   return h;
 }
+const STG={susurro:["Susurro","b-agotado",1],creciendo:["Cogiendo fuerza","b-rumor",2],"a-punto":["A punto de confirmarse","b-confirmado",3],confirmado:["Confirmado","b-confirmado",0],descartado:["Descartado","b-desmentido",-1]};
+function agoTxt(ts){if(!ts)return"";const m=Math.round((Date.now()-new Date(ts).getTime())/6e4);if(!isFinite(m))return"";if(m<1)return"ahora mismo";if(m<60)return"hace "+m+" min";if(m<48*60)return"hace "+Math.round(m/60)+" h";return"hace "+Math.round(m/1440)+" días"}
+function vRadar(){
+  const live=x=>x.stage!=="descartado"&&x.stage!=="confirmado",rs=S.radar.slice().sort((a,b)=>(live(b)-live(a))||String(b.updated||b.first_seen).localeCompare(String(a.updated||a.first_seen)));
+  let h=`<h1>Radar de <em>rumores profundos</em></h1><p class="sub">Rumores muy recientes y sin confirmar que merece la pena tener vigilados. Cada uno lleva qué tendría que pasar para creerlo y las novedades que van llegando, a favor o en contra. La mayoría no se cumple: es una lista para vigilar, no para comprar.</p>`;
+  if(!rs.length)return h+`<div class="empty">El radar está vacío. Los agentes lo rellenan en sus pasadas con lo que detectan en Telegram, expertos, registros oficiales y prensa.</div>`;
+  h+=`<div style="display:flex;gap:10px;align-items:center;margin:-4px 0 14px;font-size:12.5px;color:var(--mu)"><span>Poco apoyo</span><span style="flex:0 0 160px;height:6px;border-radius:3px;background:linear-gradient(90deg,hsl(28 72% 58%),hsl(89 72% 55%),hsl(150 72% 52%))"></span><span>Mucho apoyo</span><span style="margin-left:10px">${S.radar.filter(live).length} en vigilancia</span></div>`;
+  h+=rs.map(r=>{const sg=STG[r.stage]||STG.susurro,st=clamp(r.strength||0,0,100),hu=live(r)?Math.round(28+122*st/100):null,tc=hu==null?"#8f95b5":`hsl(${hu} 72% 58%)`,tb=hu==null?"rgba(143,149,181,.06)":`hsla(${hu},72%,50%,.10)`;
+    const wf=(r.watch_for||[]),done=wf.filter(x=>x.done).length,ev=(r.evidence||[]).slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,6),first=String(((r.tickers||[])[0]||{}).sym||"").toUpperCase();
+    return `<div class="card ev" style="border-left:4px solid ${tc};background:linear-gradient(90deg,${tb},transparent 38%),linear-gradient(180deg,rgba(23,27,52,.92),rgba(14,17,36,.92));${live(r)?"":"opacity:.7"}"><div class="heat"><div class="v" style="color:${tc}">${f(st,0)}</div><div class="l" style="color:${tc}">apoyo</div><div class="num mu" style="font-size:11.5px;margin-top:6px">${done}/${wf.length} señales</div></div><div>
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:8px">${logo(first)}<h3 style="margin:0">${esc(r.title)}</h3></div>
+    <div class="meta"><span class="badge ${sg[1]}">${sg[0]}</span><span>${esc(r.sector||"")}</span><span>detectado ${esc(agoTxt(r.first_seen))}</span>${r.updated?`<span>última novedad ${esc(agoTxt(r.updated))}</span>`:""}${(r.flags||[]).map(x=>`<span class="badge b-desmentido">${esc(x)}</span>`).join("")}</div>
+    <div>${esc(r.claim||r.summary||"")}</div>
+    ${r.impact?`<div class="note" style="color:var(--tx)"><b>Si se confirma:</b> ${esc(r.impact)}</div>`:""}
+    ${expectHtml(r)}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:6px">
+      <div><div class="mu" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Qué lo confirmaría</div>${wf.length?wf.map(x=>`<div style="display:flex;gap:8px;margin:5px 0;font-size:14px"><span style="color:${x.done?"var(--up)":"var(--mu)"};flex:none">${x.done?"✓":"○"}</span><span class="${x.done?"":"mu"}" style="${x.done?"":"color:#c9cde0"}">${esc(x.text)}${x.done&&x.at?` <span class="mu" style="font-size:12px">· ${esc(agoTxt(x.at))}</span>`:""}</span></div>`).join(""):`<div class="mu">Sin señales definidas.</div>`}</div>
+      <div><div class="mu" style="font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Novedades</div>${ev.length?ev.map(x=>`<div style="display:flex;gap:8px;margin:5px 0;font-size:13.5px"><span style="color:${x.dir==="contradice"?"var(--dn)":"var(--up)"};flex:none">${x.dir==="contradice"?"▼":"▲"}</span><span>${https(x.u)?`<a href="${esc(x.u)}" target="_blank" rel="noopener" class="t-${tierOf(x)}">${esc(x.text)}</a>`:esc(x.text)} <span class="mu" style="font-size:12px">· ${esc(agoTxt(x.at))}</span></span></div>`).join(""):`<div class="mu">Todavía sin novedades desde que se detectó.</div>`}</div>
+    </div>
+    ${r.bear?`<div class="bear" style="margin-top:12px"><span style="color:var(--am)">${ic("bulb")}</span><div><b>Por qué puede quedarse en nada:</b> ${esc(r.bear)}</div></div>`:""}
+    ${srcHtml(r)}
+    ${first&&live(r)?`<div style="margin-top:12px"><button data-a="simfrom" data-s="${esc(first)}">Abrir tesis en simulación con ${esc(first)}</button></div>`:""}</div></div>`}).join("");
+  return h+`<div class="note">«Apoyo» sube cuando llegan novedades a favor de fuentes fiables o cuando el propio mercado se mueve con volumen, y baja con desmentidos o con el paso del tiempo sin noticias. Cuando un rumor se confirma pasa a la portada.</div>`;
+}
 function vCarteras(){
   const order=["volatil","medio","seguro"],ps=order.map(k=>S.ports[k]).filter(Boolean);
   let h=`<h1>Carteras de la semana</h1><p class="sub">Tres perfiles construidos con los eventos de la portada. El rango es un escenario a ${esc((ps[0]||{}).horizon||"pocas semanas")}, no una predicción; la pérdida máxima es lo que hay que poder aguantar.</p>`;
@@ -539,7 +563,7 @@ function render(){
   else{
     if(S.nodb)h+=`<div class="empty" style="margin-bottom:14px">No se puede acceder a los datos en esta vista. Ábrela con tu sesión de Claude iniciada.</div>`;
     else if(S.slow)h+=`<div class="note" style="margin-bottom:10px">Puede que los datos no estén al día.</div>`;
-    h+={portada:vPortada,carteras:vCarteras,simulacion:vSim,real:vReal,diario:vDiario,perfil:vPerfil}[v]();
+    h+={portada:vPortada,carteras:vCarteras,simulacion:vSim,real:vReal,diario:vDiario,perfil:vPerfil,radar:vRadar}[v]();
   }
   $("#main").innerHTML=h;
   for(const id in keep){const e=document.getElementById(id);if(e&&!/^(x-|rc-|c-|a-|tg-|st-|op-)/.test(id))e.value=keep[id]}
@@ -590,7 +614,7 @@ function findCards(p){
     try{const q=JSON.parse(s);const r=findCards(q);if(r)return r}catch(e){}}
   return null;
 }
-function wanted(){const a=new Set(Object.keys(S.tickers));S.events.forEach(e=>(e.tickers||[]).forEach(x=>a.add(String(x.sym).toUpperCase())));Object.values(S.ports).forEach(p=>(p.items||[]).forEach(i=>a.add(String(i.sym).toUpperCase())));S.sim.forEach(s=>s.status!=="closed"&&a.add(s.sym));S.real.forEach(p=>p.status!=="closed"&&p.sym&&a.add(p.sym));S.watch.forEach(x=>a.add(x.id.toUpperCase()));return[...a].filter(s=>SYM.test(s))}
+function wanted(){const a=new Set(Object.keys(S.tickers));S.events.concat(S.radar).forEach(e=>(e.tickers||[]).forEach(x=>a.add(String(x.sym).toUpperCase())));Object.values(S.ports).forEach(p=>(p.items||[]).forEach(i=>a.add(String(i.sym).toUpperCase())));S.sim.forEach(s=>s.status!=="closed"&&a.add(s.sym));S.real.forEach(p=>p.status!=="closed"&&p.sym&&a.add(p.sym));S.watch.forEach(x=>a.add(x.id.toUpperCase()));return[...a].filter(s=>SYM.test(s))}
 async function refreshPrices(){
   if(WEB){if(!db||UI.loading)return;const sy=wanted();if(!sy.length)return toast("No hay valores que actualizar");UI.loading=true;render();let n=0,b=[];
     try{for(let i=0;i<sy.length;i+=6){const r=await sb.rpc("augur_quotes",{syms:sy.slice(i,i+6)});if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x.error)b.push(x.sym);else n++})}
