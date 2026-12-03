@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Augur</title>
+<meta name="theme-color" content="#0d0f12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f12;--p1:#14171c;--p2:#1b1f26;--ln:#272c35;--tx:#e8e6e1;--mu:#8b919c;--am:#e8a33d;--up:#4cc38a;--dn:#e5604d;--bl:#6ea8fe;--r:10px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.num,td.n,th.n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
+header{position:sticky;top:0;z-index:5;background:rgba(13,15,18,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.hd{max-width:1180px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.logo{font-weight:700;letter-spacing:.18em;font-size:15px;color:var(--am)}
+nav{display:flex;gap:2px;flex-wrap:wrap}
+nav a{color:var(--mu);padding:6px 11px;border-radius:7px;font-weight:500;font-size:14px}
+nav a.on{background:var(--p2);color:var(--tx)}nav a:hover{text-decoration:none;color:var(--tx)}
+.run{margin-left:auto;color:var(--mu);font-size:12.5px;display:flex;gap:10px;align-items:center}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 80px}
+h1{font-size:22px;margin:4px 0 2px;font-weight:600}h2{font-size:15px;margin:22px 0 10px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.sub{color:var(--mu);margin:0 0 14px;font-size:14px}
+.card{background:var(--p1);border:1px solid var(--ln);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:860px){.g3,.g4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.g3,.g4{grid-template-columns:1fr}}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--ln);background:var(--p1);color:var(--tx);border-radius:999px;padding:4px 11px;font-size:13px;cursor:pointer;font-family:inherit}
+.chip.on{border-color:var(--am);color:var(--am)}.chip b{font-family:"IBM Plex Mono",monospace;font-weight:500;margin-left:5px;color:var(--mu)}
+.tk{font-family:"IBM Plex Mono",monospace;font-size:12.5px;border-radius:6px;padding:3px 8px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);cursor:pointer}
+.tk.perdedor{border-color:#5a2b25}.tk.derivada{border-style:dashed}.tk .up{color:var(--up)}.tk .dn{color:var(--dn)}
+.ev{display:grid;grid-template-columns:64px 1fr;gap:14px;margin-bottom:12px}
+.heat{text-align:center}.heat .v{font:600 26px "IBM Plex Mono",monospace;color:var(--am);line-height:1}.heat .l{font-size:10.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.ev h3{margin:0 0 4px;font-size:17px;font-weight:600}
+.meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mu);margin-bottom:8px}
+.badge{font-size:11.5px;border-radius:5px;padding:2px 7px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.b-rumor{background:#3a2c12;color:var(--am)}.b-amplificacion{background:#33261a;color:#f0b76a}.b-confirmado{background:#16332a;color:var(--up)}.b-desmentido{background:#3a1d19;color:var(--dn)}.b-agotado{background:#262a31;color:var(--mu)}
+.bars{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:6px 18px;margin:10px 0;font-size:12px;color:var(--mu)}
+.bar{height:5px;background:var(--p2);border-radius:3px;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%;background:var(--am)}
+.bear{border-left:2px solid var(--dn);padding:2px 0 2px 10px;color:#cfc9c2;font-size:14px;margin:8px 0}
+.src{font-size:12.5px;color:var(--mu);margin-top:8px}.src a{margin-right:10px}
+button,.btn{font:500 13.5px "IBM Plex Sans",sans-serif;border-radius:7px;border:1px solid var(--ln);background:var(--p2);color:var(--tx);padding:7px 12px;cursor:pointer}
+button:hover{border-color:#3a414d}button.pri{background:var(--am);border-color:var(--am);color:#1a1205;font-weight:600}button:disabled{opacity:.5;cursor:default}
+button.sm{padding:3px 8px;font-size:12.5px}
+input,textarea,select{font:14px "IBM Plex Sans",sans-serif;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:7px;padding:7px 9px;width:100%}
+textarea{min-height:70px;resize:vertical}label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+.form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.form .w2{grid-column:span 2}.form .w4{grid-column:1/-1}
+@media(max-width:640px){.form{grid-template-columns:1fr 1fr}.form .w2,.form .w4{grid-column:1/-1}}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mu);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--ln);vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mu)}
+.kpi .l{font-size:12px;color:var(--mu)}.kpi .v{font:600 21px "IBM Plex Mono",monospace;margin-top:2px}
+.empty{color:var(--mu);padding:26px;text-align:center;border:1px dashed var(--ln);border-radius:var(--r)}
+.note{font-size:12.5px;color:var(--mu);margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.ov.on{display:flex}.dlg{background:var(--p1);border:1px solid var(--ln);border-radius:14px;max-width:820px;width:100%;padding:20px}
+.dlg h3{margin:0;font-size:20px}.x{float:right}
+svg text{font-family:"IBM Plex Mono",monospace;font-size:10.5px;fill:var(--mu)}
+.port h3{margin:0 0 2px;font-size:17px}.rng{font:600 20px "IBM Plex Mono",monospace;margin:8px 0 2px}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:12px;font-size:14px;margin-top:10px}
+#ac{position:fixed;z-index:30;background:var(--p2);border:1px solid var(--ln);border-radius:8px;display:none;max-height:300px;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#ac button{display:flex;gap:10px;width:100%;text-align:left;border:0;border-radius:0;background:none;padding:7px 10px;align-items:baseline}#ac button:hover,#ac button.on{background:var(--p1)}#ac b{font-family:"IBM Plex Mono",monospace;font-weight:500;min-width:54px;color:var(--am)}#ac span{color:var(--mu);font-size:12px;margin-left:auto;white-space:nowrap}
+.t-oficial{color:var(--up)}.t-medio{color:var(--bl)}.t-experto{color:#b08cf0}.t-social{color:var(--am)}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px}
+.rg{position:relative;height:8px;background:var(--p2);border-radius:4px;margin-top:5px}.rg i{position:absolute;top:0;height:100%}.rg .m{left:50%;width:1px;background:var(--mu)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--ln);padding:9px 14px;border-radius:8px;font-size:13.5px;display:none;z-index:40}
+</style>
+</head>
+<body>
+<header><div class="hd">
+  <div class="logo">AUGUR</div>
+  <nav id="nav"></nav>
+  <div class="run"><span id="run"></span> <button class="sm" id="upd" data-a="prices" style="display:none">Actualizar precios</button></div>
+</div></header>
+<main id="main"><div class="empty">Cargando datos…</div></main>
+<div class="ov" id="ov"><div class="dlg" id="dlg"></div></div>
+<div id="ac"></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+window.AUGUR_WEB={url:"https://khxnjdbisfpkpxpzxdlh.supabase.co",key:"sb_publishable_bvo9_a_8XC-PQfV3vBMp8A_9SJuKIMK"};
+const VIEWS=[["portada","Portada"],["carteras","Carteras"],["simulacion","Simulación"],["real","Cartera real"],["diario","Diario"],["perfil","Perfil"]];
+const S={events:[],tickers:{},ports:{},sim:[],real:[],journal:[],watch:[],calls:[],usage:[],experts:[],requests:[],members:[],analyses:{},cfg:{},meta:{},ready:false,slow:false};
+const PROJECT="khxnjdbisfpkpxpzxdlh";
+const UI={sort:"early",sector:"",shot:null,devil:"",busy:false,loading:false};
+let db=null,sample=null,mcp=null,WEB=false,sb=null,ME=null,ROLE=null,ROWS=[],LS=[],LOADED=false;
+const AUTH={state:"load",email:"",recover:false,busy:false};
+const ZERO="00000000-0000-0000-0000-000000000000",PRIV=new Set(["sim","real","watch","analyses","requests","usage","config"]);
+/* Almacén web: misma interfaz que la base de datos de la versión en Claude, sobre Supabase con cuentas */
+const mapPath=(c,i)=>c==="meta"&&i==="config"?["config","main"]:[c,i];
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+async function load(){const{data,error}=await sb.from("augur_docs").select("owner,col,id,data").limit(5000);if(error){S.slow=true;render();return}ROWS=data||[];LOADED=true;S.slow=false;LS.forEach(f=>f())}
+function webDb(){
+  const find=(c,i)=>ROWS.find(r=>r.col===c&&r.id===i&&(PRIV.has(c)?r.owner===ME:r.owner===ZERO));
+  const snap=(col,id)=>{const[c,i]=mapPath(col,id),r=find(c,i);return{id,exists:!!r,data:()=>r?r.data:undefined}};
+  const put=async(col,id,data,merge)=>{const[c,i]=mapPath(col,id),owner=PRIV.has(c)?ME:ZERO,old=find(c,i);if(merge&&!old)throw{code:"invalid_argument"};const d=merge?Object.assign({},old.data,data):data;
+    const{error}=await sb.from("augur_docs").upsert({owner,col:c,id:i,data:d,updated_at:new Date().toISOString()});if(error)throw{code:error.code||"error",message:error.message};
+    if(old)old.data=d;else ROWS.push({owner,col:c,id:i,data:d});LS.forEach(f=>f())};
+  const del=async(col,id)=>{const[c,i]=mapPath(col,id),owner=PRIV.has(c)?ME:ZERO;const{error}=await sb.from("augur_docs").delete().match({owner,col:c,id:i});if(error)throw{code:error.code||"error"};ROWS=ROWS.filter(r=>!(r.col===c&&r.id===i&&r.owner===owner));LS.forEach(f=>f())};
+  const docRef=(col,id)=>({id,path:col+"/"+id,get:async()=>snap(col,id),set:d=>put(col,id,d,false),update:d=>put(col,id,d,true),delete:()=>del(col,id),onSnapshot:n=>{const f=()=>n(snap(col,id));LS.push(f);if(LOADED)f();return()=>{}}});
+  const colRef=col=>({path:col,doc:id=>docRef(col,id||rid()),add:async d=>{const r=docRef(col,rid());await r.set(d);return r},onSnapshot:n=>{const f=()=>{const docs=ROWS.filter(r=>r.col===col&&(r.owner===ZERO||r.owner===ME)).map(r=>({id:r.id,exists:true,data:()=>r.data}));n({docs,size:docs.length,empty:!docs.length})};LS.push(f);if(LOADED)f();return()=>{}}});
+  return{doc:p=>{const a=p.split("/");return docRef(a[0],a[1])},collection:colRef}}
+async function loadMembers(){const{data}=await sb.from("augur_members").select("email,role,added_at").order("added_at");S.members=data||[];render()}
+async function onSession(sess){
+  if(!sess){AUTH.state="out";render();return}
+  ME=sess.user.id;AUTH.email=sess.user.email||"";const r=await sb.rpc("augur_role");ROLE=r&&r.data?r.data:null;
+  if(!ROLE){AUTH.state="pending";render();return}
+  AUTH.state="in";db=webDb();listen();await load();setInterval(load,90000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});if(ROLE==="admin")loadMembers()}
+async function webBoot(){WEB=true;if(!window.supabase){AUTH.state="err";render();return}
+  sb=window.supabase.createClient(AUGUR_WEB.url,AUGUR_WEB.key);
+  sb.auth.onAuthStateChange(ev=>{if(ev==="PASSWORD_RECOVERY"){AUTH.recover=true;render()}});
+  const{data}=await sb.auth.getSession();await onSession(data?data.session:null)}
+function authHtml(){
+  if(AUTH.state==="load")return `<div class="empty">Cargando…</div>`;
+  if(AUTH.state==="err")return `<div class="empty">No se pudo cargar la conexión con el servidor. Comprueba tu conexión y recarga.</div>`;
+  if(AUTH.state==="pending")return `<div class="card" style="max-width:440px;margin:8vh auto"><h1>Cuenta pendiente</h1><p class="sub">Has entrado como ${esc(AUTH.email)}, pero este correo aún no está invitado. Pide al administrador que lo añada en su Perfil y vuelve a entrar.</p><button data-a="logout">Cerrar sesión</button></div>`;
+  if(AUTH.recover)return `<div class="card" style="max-width:440px;margin:8vh auto"><h1>Nueva contraseña</h1><label for="a-new" style="margin-top:12px">Contraseña nueva (mínimo 8 caracteres)</label><input id="a-new" type="password" autocomplete="new-password"><div style="margin-top:14px"><button class="pri" data-a="newpass">Guardar contraseña</button></div></div>`;
+  return `<div class="card" style="max-width:440px;margin:8vh auto"><div class="logo" style="font-size:18px">AUGUR</div><p class="sub" style="margin-top:6px">Rumores de mercado antes de que estén en precio. Entra con tu cuenta; tus datos se guardan y se ven igual en todos tus dispositivos.</p>
+  <label for="a-email">Correo</label><input id="a-email" type="email" autocomplete="username"><label for="a-pass" style="margin-top:10px">Contraseña</label><input id="a-pass" type="password" autocomplete="current-password">
+  <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="pri" data-a="login" ${AUTH.busy?"disabled":""}>Entrar</button><button data-a="signup" ${AUTH.busy?"disabled":""}>Crear cuenta</button><button data-a="forgot" ${AUTH.busy?"disabled":""}>He olvidado la contraseña</button></div>
+  <div class="note">Solo entran los correos invitados por el administrador.</div></div>`}
+function ask(kind,payload){return db.collection("requests").add(Object.assign({kind,status:"pendiente",at:new Date().toISOString()},payload))}
+const pend=(kind,ev)=>S.requests.some(r=>r.kind===kind&&r.status==="pendiente"&&(!ev||r.event===ev));
+async function ocr(file){if(!window.Tesseract)await new Promise((ok,ko)=>{const x=document.createElement("script");x.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";x.onload=ok;x.onerror=ko;document.head.appendChild(x)});const r=await window.Tesseract.recognize(file,"spa+eng");return r&&r.data?r.data.text:""}
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{const n=typeof v==="number"?v:parseFloat(String(v==null?"":v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:null};
+const f=(v,d=2)=>v==null||!isFinite(v)?"–":Number(v).toLocaleString("es-ES",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(v,d=1)=>v==null||!isFinite(v)?"–":(v>0?"+":"")+f(v,d)+" %";
+const eur=v=>v==null||!isFinite(v)?"–":(v<0?"−":"")+f(Math.abs(v),2)+" €";
+const cls=v=>v>0?"up":v<0?"dn":"mu";
+const today=()=>new Date().toISOString().slice(0,10);
+const day=s=>s?String(s).slice(0,10):"";
+const https=u=>typeof u==="string"&&/^https:\/\//.test(u)?u:null;
+const view=()=>{const h=location.hash.replace("#","");return VIEWS.some(v=>v[0]===h)?h:"portada"};
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3200)}
+const px=sym=>{const t=S.tickers[String(sym||"").toUpperCase()];return t&&typeof t.px==="number"?t.px:null};
+
+/* ---------- datos ---------- */
+function listen(){
+  const t=setTimeout(()=>{if(!S.ready){S.slow=true;render()}},10000);
+  const done=()=>{if(!S.ready){S.ready=true;clearTimeout(t)}render()};
+  const err=()=>{clearTimeout(t);S.ready=true;S.slow=true;render()};
+  const col=(name,fn)=>db.collection(name).onSnapshot(s=>{fn(s.docs.map(d=>Object.assign({id:d.id},d.data())));done()},err);
+  col("events",a=>S.events=a);
+  col("tickers",a=>{S.tickers={};a.forEach(t=>S.tickers[t.id.toUpperCase()]=t)});
+  col("portfolios",a=>{S.ports={};a.forEach(p=>S.ports[p.id]=p)});
+  col("sim",a=>S.sim=a);col("real",a=>S.real=a);col("journal",a=>S.journal=a);col("watch",a=>S.watch=a);col("calls",a=>S.calls=a);col("usage",a=>S.usage=a);col("experts",a=>S.experts=a);col("requests",a=>S.requests=a);col("analyses",a=>{S.analyses={};a.forEach(x=>S.analyses[x.id]=x)});
+  db.doc("meta/config").onSnapshot(s=>{S.cfg=s.exists?s.data():{};done()},err);
+  db.doc("meta/state").onSnapshot(s=>{S.meta=s.exists?s.data():{};done()},err);
+}
+async function boot(){
+  window.addEventListener("hashchange",render);render();
+  if(!window.claude||!window.claude.use)return webBoot();
+  try{db=await claude.use("db")}catch(e){db=null}
+  try{sample=await claude.use("sample")}catch(e){sample=null}
+  try{mcp=await claude.use("mcp")}catch(e){mcp=null}
+  if(!db){S.ready=true;S.nodb=true;render();return}
+  listen();
+}
+
+/* ---------- motor: salida, tamaño, precio descontado, fiabilidad ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CFG=()=>Object.assign({capital:5000,risk:0.5,telegram:[]},S.cfg||{});
+const s5=t=>t&&t.vol?t.vol*0.141:null;            // volatilidad a 5 sesiones, %
+const stopPct=t=>{const g=s5(t);return g?clamp(1.5*g,6,20):null};
+function evOf(sym){sym=String(sym||"").toUpperCase();return S.events.filter(e=>(e.tickers||[]).some(x=>String(x.sym).toUpperCase()===sym)).sort((a,b)=>(b.heat||0)-(a.heat||0))[0]||null}
+function zOf(t){if(!t||!t.vol)return null;const a=t.chg5!=null?t.chg5/(t.vol*0.141):null,b=t.chg21!=null?t.chg21/(t.vol*0.289):null;if(a==null&&b==null)return null;return Math.max(a==null?-99:a,b==null?-99:b)}
+const directs=e=>(e.tickers||[]).filter(x=>(x.role||"directo")==="directo").map(x=>S.tickers[String(x.sym).toUpperCase()]).filter(Boolean);
+function pricedOf(e){const zs=directs(e).map(t=>({z:zOf(t),rv:t.rvol||0})).filter(x=>x.z!=null);if(!zs.length)return e.priced==null?50:e.priced;const m=zs.reduce((a,b)=>b.z>a.z?b:a);return Math.round(clamp(100*clamp(m.z/3,0,1)+(m.rv>2?15:0),0,100))}
+function marketOf(e){const ds=directs(e).filter(t=>t.vol&&t.chg5!=null);if(!ds.length)return null;const z=ds.map(t=>({z:t.chg5/(t.vol*0.141),rv:t.rvol||0}));
+  if(z.some(x=>x.z>=3))return["ya en precio","agotado"];if(z.some(x=>x.z>=1.5&&x.rv>=1.8))return["el mercado confirma","confirmado"];if(z.every(x=>Math.abs(x.z)<0.5&&x.rv<1.2))return["sin eco en el mercado","rumor"];return["movimiento parcial","amplificacion"]}
+const bucket=p=>p==null?null:p<34?"bajo":p<67?"medio":"alto";
+const logit=p=>Math.log(p/(1-p)),sig=x=>1/(1+Math.exp(-x));
+function reliab(){const o=[];S.sim.forEach(x=>{if(x.status==="closed"&&!x.void&&x.snap&&x.entry&&x.exit)o.push({y:x.exit>x.entry?1:0,w:1,snap:x.snap})});S.real.forEach(p=>{if(p.status==="closed"&&p.snap&&p.cost)o.push({y:p.realized>0?1:0,w:1.5,snap:p.snap})});
+  const N=o.reduce((a,x)=>a+x.w,0),K=o.reduce((a,x)=>a+x.w*x.y,0),p0=(K+10)/(N+20),cells={};
+  const add=(k,x)=>{if(/:(null|undefined)$/.test(k))return;const c=cells[k]||(cells[k]={n:0,k:0,c:0});c.n+=x.w;c.k+=x.w*x.y;c.c++};
+  o.forEach(x=>{add("Fase:"+x.snap.phase,x);add("Sector:"+x.snap.sector,x);add("Ya en precio:"+bucket(x.snap.priced),x)});
+  for(const k in cells){const c=cells[k];c.p=(c.k+10*p0)/(c.n+10);c.l=c.n/(c.n+10)}return{count:o.length,p0,cells}}
+let RL={count:0,p0:.5,cells:{}};
+function credAdj(e){let x=logit(clamp((e.cred==null?50:e.cred)/100,.02,.98));["Fase:"+e.phase,"Sector:"+e.sector,"Ya en precio:"+bucket(pricedOf(e))].forEach(k=>{const q=RL.cells[k];if(q)x+=q.l*(logit(q.p)-logit(RL.p0))});return Math.round(100*sig(x))}
+const edgeOf=e=>Math.round(credAdj(e)*(100-pricedOf(e))/100);
+const sessions=d=>d?Math.max(0,Math.round((Date.now()-new Date(d).getTime())/864e5*5/7)):0;
+function plan(s){const t=S.tickers[s.sym],g=s5(t)||(s.snap&&s.snap.vol?s.snap.vol*0.141:null);if(!g||!s.entry)return null;
+  const d=clamp(1.5*g,6,20),now=px(s.sym),r=now?(now/s.entry-1)*100:null,peak=Math.max(s.peak||0,s.entry,now||0),t1=s.entry*(1+1.5*d/100),hit=peak>=t1;
+  let stop=s.entry*(1-d/100);if(hit)stop=Math.max(stop,s.entry);stop=Math.max(stop,peak*(1-2*g/100));
+  const e=(s.event&&S.events.find(x=>x.id===s.event))||evOf(s.sym),n=sessions(s.opened);let act="Mantener",why="dentro del plan";
+  if(now!=null&&now<=stop){act="Cerrar";why="ha tocado el stop"}
+  else if(e&&(e.phase==="desmentido"||e.phase==="agotado")){act="Cerrar";why="evento "+e.phase}
+  else if(e&&s.snap&&s.snap.cred!=null&&e.cred!=null&&(e.cred<40||s.snap.cred-e.cred>=20)){act="Cerrar";why="la credibilidad ha caído a "+e.cred}
+  else if(n>=21){act="Cerrar";why="21 sesiones: fin del horizonte"}
+  else if(n>=10&&r!=null&&r<0.5*d){act="Cerrar";why="10 sesiones sin avanzar"}
+  else if(hit){act="Vender mitad";why="objetivo alcanzado; stop subido a la entrada"}
+  else if(e&&e.phase==="confirmado"&&pricedOf(e)>=60&&r>0){act="Vender mitad";why="confirmado y ya en precio"}
+  return{d,stop,t1,act,why,r,n}}
+function planReal(p){const t=S.tickers[p.sym],d=stopPct(t);if(!d||!p.cost)return null;const r=((p.value||0)/p.cost-1)*100,e=evOf(p.sym);
+  if(r<=-d)return["Cerrar","pérdida mayor que el stop de "+f(d,0)+" %"];if(e&&(e.phase==="desmentido"||e.phase==="agotado"))return["Cerrar","evento "+e.phase];if(e&&e.cred!=null&&e.cred<40)return["Cerrar","credibilidad en "+e.cred];
+  if(r>=1.5*d)return["Vender mitad","supera el objetivo de +"+f(1.5*d,0)+" %"];if(e&&e.phase==="confirmado"&&pricedOf(e)>=60&&r>0)return["Vender mitad","confirmado y ya en precio"];return["Mantener","stop en −"+f(d,0)+" % · objetivo +"+f(1.5*d,0)+" %"]}
+const actB=a=>`<span class="badge ${a==="Cerrar"?"b-desmentido":a==="Vender mitad"?"b-rumor":"b-confirmado"}">${a}</span>`;
+function sizeFor(sym){const d=stopPct(S.tickers[String(sym||"").toUpperCase()]),c=CFG();if(!d)return null;return{d,amt:Math.min(c.capital*0.10,c.capital*c.risk/100/(d/100))}}
+function snapOf(sym,evId){const e=(evId&&S.events.find(x=>x.id===evId))||evOf(sym),t=S.tickers[sym]||{};if(!e)return{px:t.px,vol:t.vol,rvol:t.rvol,chg5:t.chg5,dd:t.dd,sector:t.sector};const x=(e.tickers||[]).find(q=>String(q.sym).toUpperCase()===sym)||{};
+  return{event:e.id,phase:e.phase,cred:e.cred,heat:e.heat,priced:pricedOf(e),sector:e.sector,role:x.role||"",src:(e.sources||[]).map(q=>String(q.u||"").replace(/^https:\/\/(www\.)?/,"").split("/")[0]).slice(0,5),px:t.px,vol:t.vol,rvol:t.rvol,chg5:t.chg5,dd:t.dd}}
+function logUse(kind){if(db)db.collection("usage").add({at:new Date().toISOString(),kind}).catch(()=>{})}
+
+const TIER={oficial:["Organismo oficial",.9],medio:["Medio con redacción",.6],experto:["Persona reputada",.5],social:["Cuenta anónima o red social",.15]};
+function tierOf(x){const k=String(x.k||"").toLowerCase();if(k==="primaria"||k==="oficial")return"oficial";if(TIER[k])return k;const h=String(x.u||"").replace(/^https:\/\/(www\.)?/,"").split("/")[0];
+  if(/\.gov$|\.mil$|europa\.eu$|\.gob\.es$/.test(h))return"oficial";if(/^(x\.com|twitter\.com|t\.me|reddit\.com|stocktwits\.com\/symbol|discord|youtube\.com|tiktok\.com)/.test(h+"/"+String(x.u||"").split("/")[3]))return"social";return"medio"}
+function srcScore(e){const a=(e.sources||[]).filter(x=>https(x.u));if(!a.length)return 0;const seen=new Set();let q=1;a.forEach(x=>{const h=String(x.u).split("/")[2];if(seen.has(h))return;seen.add(h);q*=1-TIER[tierOf(x)][1]});return Math.round(100*(1-q))}
+function srcHtml(e){const a=(e.sources||[]).filter(x=>https(x.u));if(!a.length)return"";const n={};a.forEach(x=>{const t=tierOf(x);n[t]=(n[t]||0)+1});
+  return `<div class="src"><div style="margin-bottom:4px;color:var(--tx)">Fuentes: ${Object.keys(TIER).filter(t=>n[t]).map(t=>`<span class="t-${t}" style="margin-right:12px"><i class="dot"></i>${n[t]} ${TIER[t][0].toLowerCase()}</span>`).join("")}</div>${a.map(x=>`<a class="t-${tierOf(x)}" href="${esc(x.u)}" target="_blank" rel="noopener"><i class="dot"></i>${esc(x.t||"fuente")}</a>`).join("")}</div>`}
+function remain(e){const ds=directs(e).filter(t=>t.vol);if(!ds.length)return null;const g=ds.reduce((a,t)=>a+t.vol,0)/ds.length*0.199,pr=pricedOf(e),ca=credAdj(e);return{up:1.28*g*(1-pr/100)*(ca/100)*2,dn:-1.28*g*(0.5+pr/200)}}
+function expectHtml(e){const ca=credAdj(e),up=[],dn=[];(e.tickers||[]).forEach(x=>{const sym=String(x.sym||"").toUpperCase(),t=S.tickers[sym],down=x.dir?x.dir==="baja":x.role==="perdedor";let est=null;
+    if(t&&t.vol){const sg=down?-1:1,a=t.chg5!=null?sg*t.chg5/(t.vol*0.141):0,b=t.chg21!=null?sg*t.chg21/(t.vol*0.289):0,pz=clamp(Math.max(a,b)/3,0,1);est=Math.round(1.28*t.vol*0.199*(1-pz)*(ca/100)*2*(x.role==="derivada"?0.5:1))}
+    (down?dn:up).push(`<button class="tk" data-a="tk" data-s="${esc(sym)}" title="${esc(x.why||"")}">${esc(sym)} <span class="${est==null?"mu":est<3?"mu":down?"dn":"up"}">${est==null?"":est<3?"ya hecho":(down?"−":"+")+est+" %"}</span></button>`)});
+  if(!up.length&&!dn.length)return"";const row=(l,c,a)=>a.length?`<div class="chips" style="align-items:center;margin-top:6px"><b class="${c}" style="width:92px;font-size:13.5px">${l}</b>${a.join("")}</div>`:"";
+  return `<div class="card" style="background:var(--p2);padding:10px 12px;margin:10px 0"><div class="mu" style="font-size:12px">Qué se espera si la noticia se cumple (recorrido orientativo a 10 sesiones)</div>${row("▲ Suben","up",up)}${row("▼ Bajan","dn",dn)}</div>`}
+const PHW={rumor:1,amplificacion:.85,confirmado:.45,desmentido:.05,agotado:.05};
+const earlyOf=e=>Math.round((100-pricedOf(e))*(PHW[e.phase]==null?.5:PHW[e.phase])*(0.5+credAdj(e)/200));
+const SORTS={early:["Antes que el mercado","temprano",earlyOf],edge:["Por ventaja","ventaja",e=>edgeOf(e)],heat:["Por calor","calor",e=>Math.round(e.heat||0)]};
+let SYMS=[];
+function findSyms(q){q=String(q||"").trim().toUpperCase();if(q.length<2||!SYMS.length)return[];const a=[],b=[];for(const r of SYMS){if(r[0].startsWith(q))a.push(r);else if(r[1].toUpperCase().includes(q))b.push(r);if(a.length>=8)break}return a.concat(b).slice(0,8)}
+let AC=null;
+function acShow(inp){const res=findSyms(inp.dataset.ac==="line"?inp.value:inp.value),el=$("#ac");if(!res.length){el.style.display="none";AC=null;return}const r=inp.getBoundingClientRect();AC=inp;
+  el.style.left=r.left+"px";el.style.top=(r.bottom+4)+"px";el.style.width=Math.max(r.width,340)+"px";el.style.display="block";
+  el.innerHTML=res.map(x=>`<button data-a="acpick" data-s="${esc(x[0])}"><b>${esc(x[0])}</b>${esc(x[1])}<span>${esc(x[2])}${x[3]?" · "+(x[3]>=1000?f(x[3]/1000,1)+" MM$":f(x[3],0)+" M$"):""}</span></button>`).join("")}
+function acPick(sym){const inp=AC;$("#ac").style.display="none";AC=null;if(!inp)return;if(inp.dataset.ac==="line"){const ta=$("#imp");ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+sym+" ";inp.value="";ta.focus()}else{inp.value=sym;inp.dispatchEvent(new Event("input",{bubbles:true}));$("#ac").style.display="none";AC=null}}
+
+/* ---------- gráfico ---------- */
+function sma(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
+function rsi(a,n=14){if(a.length<=n)return null;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){const d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function chart(t){
+  const c=(t.c||[]).map(Number).filter(isFinite);if(c.length<8)return '<div class="empty">Sin serie histórica todavía. Pulsa «Actualizar precios» arriba para cargarla.</div>';
+  const W=780,H=250,L=8,R=58,T=10,B=22,n=c.length;
+  const hi=typeof t.hi==="number"?t.hi:Math.max(...c),mx=Math.max(...c,hi<=Math.max(...c)*1.6?hi:0),mn=Math.min(...c);
+  const X=i=>L+(W-L-R)*i/(n-1),Y=v=>T+(H-T-B)*(1-(v-mn)/((mx-mn)||1));
+  const path=a=>{let d="",pen=false;a.forEach((v,i)=>{if(v==null){pen=false;return}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1);pen=true});return d};
+  const up=c[n-1]>=c[0],col=up?"var(--up)":"var(--dn)";
+  let g="";for(let k=0;k<=3;k++){const v=mn+(mx-mn)*k/3;g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#20242b"/><text x="${W-R+6}" y="${Y(v)+3}">${f(v,v<10?2:0)}</text>`}
+  const yrs=Math.round(n/52);let xl="";for(let y=1;y<=yrs;y++){const i=n-1-y*52;if(i>0)xl+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">−${y} a</text>`}
+  const ath=hi<=mx?`<line x1="${L}" x2="${W-R}" y1="${Y(hi)}" y2="${Y(hi)}" stroke="var(--am)" stroke-dasharray="4 4"/><text x="${L+4}" y="${Y(hi)-4}" style="fill:var(--am)">máx. 5 a ${f(hi)}</text>`:`<text x="${L+4}" y="${T+10}" style="fill:var(--am)">máx. 5 a ${f(hi)} (fuera de escala)</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cierres semanales">${g}${xl}${ath}
+  <path d="${path(sma(c,40))}" fill="none" stroke="#6ea8fe" stroke-width="1" opacity=".7"/>
+  <path d="${path(sma(c,10))}" fill="none" stroke="#b08cf0" stroke-width="1" opacity=".7"/>
+  <path d="${path(c)}" fill="none" stroke="${col}" stroke-width="1.8"/>
+  <circle cx="${X(n-1)}" cy="${Y(c[n-1])}" r="3" fill="${col}"/></svg>
+  <div class="note">Cierres semanales, ${yrs} años · <span style="color:#b08cf0">media 10 sem</span> · <span style="color:#6ea8fe">media 40 sem</span> · <span style="color:var(--am)">máximo de 5 años</span></div>`;
+}
+function riskOf(t){if(typeof t.risk==="number")return t.risk;const v=t.vol||0;return v>110?5:v>75?4:v>50?3:v>30?2:1}
+const RISK=["","Bajo","Moderado","Medio","Alto","Muy alto"];
+function openTicker(sym){
+  sym=String(sym).toUpperCase();const t=S.tickers[sym];const d=$("#dlg");
+  if(!t){d.innerHTML=`<button class="x" data-a="close">Cerrar</button><h3>${esc(sym)}</h3><p class="sub">Todavía no hay datos de este valor. Añádelo a vigilancia y los agentes lo cargarán en la próxima pasada.</p><button class="pri" data-a="watch" data-s="${esc(sym)}">Añadir a vigilancia</button>`;$("#ov").classList.add("on");return}
+  const c=(t.c||[]).map(Number),r=rsi(c),evs=S.events.filter(e=>(e.tickers||[]).some(x=>String(x.sym).toUpperCase()===sym));
+  const toHi=t.hi&&t.px?(t.hi/t.px-1)*100:null,rk=riskOf(t);
+  const k=(l,v,c2)=>`<div class="kpi card"><div class="l">${l}</div><div class="v ${c2||""}">${v}</div></div>`;
+  d.innerHTML=`<button class="x" data-a="close">Cerrar</button><h3>${esc(sym)} <span class="mu" style="font-size:14px;font-weight:400">${esc(t.name||"")}</span></h3>
+  <p class="sub">${esc(t.sector||"")} · cierre del ${esc(day(t.px_dt))} · riesgo <b style="color:var(--am)">${RISK[rk]}</b></p>
+  <div class="grid g4" style="margin-bottom:12px">
+  ${k("Precio",f(t.px)+" $")}${k("5 sesiones",pct(t.chg5),cls(t.chg5))}${k("1 mes",pct(t.chg21),cls(t.chg21))}${k("Volatilidad anual",t.vol!=null?f(t.vol,0)+" %":"–")}
+  ${k("Desde máx. 5 a",pct(t.dd),cls(t.dd))}${k("Hasta máx. 5 a",pct(toHi,0))}${k("Volumen relativo",t.rvol!=null?f(t.rvol,2)+"×":"–")}${k("RSI 14 sem",r==null?"–":f(r,0))}</div>
+  ${chart(t)}
+  ${t.note?`<div class="bear" style="margin-top:12px">${esc(t.note)}</div>`:""}
+  ${(()=>{const z=sizeFor(sym);return z?`<div class="card" style="margin-top:12px"><b>Plan de salida si entras al último cierre</b><div class="grid g4" style="margin-top:8px"><div><div class="mu" style="font-size:12px">Stop</div><div class="num dn">${f(t.px*(1-z.d/100))} $ (−${f(z.d,0)} %)</div></div><div><div class="mu" style="font-size:12px">Objetivo: vender mitad</div><div class="num up">${f(t.px*(1+1.5*z.d/100))} $ (+${f(1.5*z.d,0)} %)</div></div><div><div class="mu" style="font-size:12px">Stop móvil</div><div class="num">${f(2*s5(t),0)} % bajo el máximo</div></div><div><div class="mu" style="font-size:12px">Importe para arriesgar ${f(CFG().risk,1)} %</div><div class="num">${eur(z.amt)}</div></div></div><div class="note">Límite de tiempo: salir si en 10 sesiones no ha avanzado, y en todo caso a las 21.</div></div>`:""})()}
+  <p class="note">Máximo de 5 años: ${f(t.hi)} $ el ${esc(day(t.hi_dt))}. Que un valor haya estado más arriba no dice que vaya a volver: mira dilución, caja y volatilidad antes que la distancia al máximo.</p>
+  ${evs.length?`<h2>Eventos ligados y quién lo dice</h2>${evs.map(e=>`<div style="margin-bottom:10px"><span class="badge b-${esc(e.phase)}">${esc(e.phase)}</span> ${esc(e.title)} <span class="mu num" style="font-size:12px">fuentes ${srcScore(e)}/100</span>${srcHtml(e)}</div>`).join("")}`:""}
+  <div style="margin-top:14px"><button class="pri" data-a="simfrom" data-s="${esc(sym)}">Abrir tesis en simulación</button></div>`;
+  $("#ov").classList.add("on");
+}
+
+/* ---------- vistas ---------- */
+function tkChip(x){const s=String(x.sym||"").toUpperCase(),t=S.tickers[s];const ch=t&&t.chg5!=null?` <span class="${cls(t.chg5)}">${pct(t.chg5,0)}</span>`:"";return `<button class="tk ${esc(x.role||"")}" data-a="tk" data-s="${esc(s)}" title="${esc(x.why||"")}">${esc(s)}${ch}</button>`}
+function vPortada(){
+  const secs=[...new Set(S.events.map(e=>e.sector).filter(Boolean))];
+  const heatOf=s=>{const m=(S.meta.sectors||[]).find(x=>x.name===s);return m?m.heat:Math.max(0,...S.events.filter(e=>e.sector===s).map(e=>e.heat||0))};
+  const evs=S.events.filter(e=>!UI.sector||e.sector===UI.sector).sort((a,b)=>SORTS[UI.sort][2](b)-SORTS[UI.sort][2](a));
+  let h=`<h1>Rumores antes de que estén en precio</h1><p class="sub">«Temprano» premia rumores en fase inicial que el precio aún no recoge. «Ventaja» es credibilidad × lo que no está en precio. «Calor» mide el ruido, y suele llegar tarde. Son escenarios para estudiar, no recomendaciones.</p>`;
+  if(!S.events.length)return h+`<div class="empty">Los agentes aún no han publicado eventos. Aparecerán aquí tras la primera pasada.</div>`;
+  h+=`<div class="chips" style="margin-bottom:16px"><button class="chip ${UI.sector?"":"on"}" data-a="sec" data-s="">Todos</button>${secs.sort((a,b)=>heatOf(b)-heatOf(a)).map(s=>`<button class="chip ${UI.sector===s?"on":""}" data-a="sec" data-s="${esc(s)}">${esc(s)}<b>${f(heatOf(s),0)}</b></button>`).join("")}<span style="flex:1"></span>${Object.keys(SORTS).map(k=>`<button class="chip ${UI.sort===k?"on":""}" data-a="sort" data-s="${k}">${SORTS[k][0]}</button>`).join("")}</div>`;
+  h+=evs.map(e=>{const pr=pricedOf(e),ca=credAdj(e),mk=marketOf(e),rm=remain(e),ss=srcScore(e),sc=x=>50+clamp(x,-60,60)/60*50;
+    const bar=(l,v)=>`<div>${l} <span class="num">${f(v,0)}</span><div class="bar"><i style="width:${Math.max(0,Math.min(100,v||0))}%"></i></div></div>`;
+    const tk=e.tickers||[],g=r=>tk.filter(x=>(x.role||"directo")===r);
+    const row=(l,a)=>a.length?`<div class="chips" style="margin-top:6px;align-items:center"><span class="mu" style="font-size:12px;width:84px">${l}</span>${a.map(tkChip).join("")}</div>`:"";
+    const src=(e.sources||[]).filter(s=>https(s.u)).map(s=>`<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t||"fuente")}</a>`).join("");
+    return `<div class="card ev"><div class="heat"><div class="v">${SORTS[UI.sort][2](e)}</div><div class="l">${SORTS[UI.sort][1]}</div><div class="num mu" style="font-size:11.5px;margin-top:6px;line-height:1.5">${Object.keys(SORTS).filter(k=>k!==UI.sort).map(k=>SORTS[k][1]+" "+SORTS[k][2](e)).join("<br>")}</div></div><div>
+    <h3>${esc(e.title)}</h3>
+    <div class="meta"><span class="badge b-${esc(e.phase)}">${esc(e.phase)}</span><span>${esc(e.sector||"")}</span><span>visto desde ${esc(day(e.first_seen))}</span><span>act. ${esc(day(e.updated))}</span>${mk?`<span class="badge b-${mk[1]}">${mk[0]}</span>`:""}${(e.flags||[]).map(x=>`<span class="badge b-desmentido">${esc(x)}</span>`).join("")}</div>
+    <div>${esc(e.summary)}</div>
+    ${expectHtml(e)}
+    <div class="bars">${bar(ca!==e.cred&&e.cred!=null?"Credibilidad (ajustada por tus resultados; original "+e.cred+")":"Credibilidad",ca)}${bar("Ya en precio",pr)}${bar("Fiabilidad de las fuentes",ss)}${rm?`<div>Recorrido estimado a 10 sesiones <span class="num"><span class="dn">${pct(rm.dn,0)}</span> / <span class="up">${pct(rm.up,0)}</span></span><div class="rg"><i style="left:${sc(rm.dn)}%;width:${50-sc(rm.dn)}%;background:var(--dn);border-radius:4px 0 0 4px"></i><i style="left:50%;width:${sc(rm.up)-50}%;background:var(--up);border-radius:0 4px 4px 0"></i><i class="m"></i></div></div>`:""}</div>
+    ${e.bear?`<div class="bear"><b>En contra:</b> ${esc(e.bear)}</div>`:""}
+    ${e.watch?`<div class="note" style="color:var(--tx)"><b>Qué vigilar:</b> ${esc(e.watch)}</div>`:""}
+    ${srcHtml(e)}
+    ${sample?`<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button data-a="deep" data-s="${esc(e.id)}">Análisis profundo con Claude</button>${S.analyses[e.id]?`<button data-a="deepshow" data-s="${esc(e.id)}">Ver el último (${esc(String(S.analyses[e.id].at).replace("T"," ").slice(0,16))})</button>`:""}</div>`:WEB?`<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">${pend("analisis",e.id)?`<span class="badge b-rumor">análisis en cola</span>`:`<button data-a="qdeep" data-s="${esc(e.id)}">Pedir análisis profundo a los agentes</button>`}${S.analyses[e.id]?`<button data-a="deepshow" data-s="${esc(e.id)}">Ver el último (${esc(String(S.analyses[e.id].at).replace("T"," ").slice(0,16))})</button>`:""}</div>`:""}</div></div>`}).join("");
+  h+=`<div class="note">El recorrido estimado sale de la volatilidad de los valores directos, recortado por lo que ya está en precio y por la credibilidad: es una regla orientativa, no una predicción. La fiabilidad de las fuentes combina el tipo de cada fuente independiente: organismo oficial, medio con redacción, persona reputada o cuenta anónima.</div>`;
+  if((S.meta.trends||[]).length)h+=`<h2>Tendencias detectadas</h2><div class="card">${S.meta.trends.map(t=>`<div style="margin:5px 0">• ${esc(t)}</div>`).join("")}</div>`;
+  return h;
+}
+function vCarteras(){
+  const order=["volatil","medio","seguro"],ps=order.map(k=>S.ports[k]).filter(Boolean);
+  let h=`<h1>Carteras de la semana</h1><p class="sub">Tres perfiles construidos con los eventos de la portada. El rango es un escenario a ${esc((ps[0]||{}).horizon||"pocas semanas")}, no una predicción; la pérdida máxima es lo que hay que poder aguantar.</p>`;
+  h+=(ps.length?"":`<div class="empty" style="margin-bottom:12px">Sin carteras sugeridas todavía.</div>`)+`<div class="grid g3">`+ps.map(p=>`<div class="card port"><h3>${esc(p.label||p.id)}</h3><div class="mu" style="font-size:13px">Riesgo ${RISK[p.risk]||"–"} · horizonte ${esc(p.horizon||"–")}</div>
+   <div class="rng"><span class="dn">${pct(p.low,0)}</span> <span class="mu">/</span> ${pct(p.base,0)} <span class="mu">/</span> <span class="up">${pct(p.high,0)}</span></div>
+   <div class="mu" style="font-size:12px">malo / central / bueno · pérdida máx. razonable <span class="dn num">${pct(p.max_loss,0)}</span></div>
+   <p style="font-size:14px">${esc(p.thesis||"")}</p>
+   <table>${(p.items||[]).map(i=>`<tr><td><button class="tk" data-a="tk" data-s="${esc(i.sym)}">${esc(i.sym)}</button></td><td class="n">${f(i.w,0)} %</td><td style="font-size:12.5px" class="mu">${esc(i.why||"")}</td></tr>`).join("")}</table>
+   <div style="display:flex;gap:8px;margin-top:12px;align-items:center"><input class="num" style="width:110px" id="amt-${esc(p.id)}" value="1000" inputmode="decimal" aria-label="Importe en euros"><span class="mu">€</span><button data-a="simport" data-s="${esc(p.id)}">Seguir en simulación</button><button data-a="pcopy" data-s="${esc(p.id)}">Copiar</button></div></div>`).join("")+`</div>
+  <h2>Importar una cartera propia</h2><div class="card"><label for="imp">Una línea por valor: ticker y peso en %. Se abre en simulación como un grupo y se sigue igual que las sugeridas.</label><input id="imp-q" data-ac="line" placeholder="Busca por nombre o ticker (dos letras bastan) y pulsa para añadirlo" autocomplete="off" style="margin-bottom:8px" aria-label="Buscar valor"><textarea id="imp" placeholder="IONQ 40&#10;NET 35&#10;CCJ 25"></textarea><div style="display:flex;gap:8px;margin-top:8px;align-items:center"><input class="num" style="width:110px" id="imp-amt" value="1000" inputmode="decimal" aria-label="Importe en euros"><span class="mu">€</span><button data-a="pimport">Importar a simulación</button></div></div>`;
+  return h;
+}
+function simRow(s){const now=s.status==="closed"?s.exit:px(s.sym),r=now&&s.entry?(now/s.entry-1)*100:null,pl=r==null?null:s.amount*r/100;return{now,r,pl}}
+function stats(list){const c=list.filter(s=>s.status==="closed"&&!s.void).map(simRow).filter(x=>x.r!=null),w=c.filter(x=>x.r>0),l=c.filter(x=>x.r<=0),avg=a=>a.length?a.reduce((x,y)=>x+y.r,0)/a.length:null;return{n:c.length,win:c.length?w.length/c.length*100:null,aw:avg(w),al:avg(l),pl:c.reduce((x,y)=>x+y.pl,0)}}
+function vSim(){
+  const open=S.sim.filter(s=>s.status!=="closed").sort((a,b)=>String(b.opened).localeCompare(String(a.opened))),closed=S.sim.filter(s=>s.status==="closed"&&!s.void).sort((a,b)=>String(b.closed).localeCompare(String(a.closed)));
+  const st=stats(S.sim),unr=open.map(simRow).reduce((x,y)=>x+(y.pl||0),0),inv=open.reduce((x,y)=>x+(y.amount||0),0);
+  const k=(l,v,c)=>`<div class="kpi card"><div class="l">${l}</div><div class="v ${c||""}">${v}</div></div>`;
+  let h=`<h1>Simulación</h1><p class="sub">Dinero ficticio para probar tesis. Cada operación guarda una foto del evento al entrar; al cerrarla, el resultado corrige la fiabilidad de esa fase, sector y nivel de precio. La entrada por defecto es el último cierre, que ya recoge la noticia del día. Sin tipo de cambio.</p>
+  <div class="grid g4">${k("Abierto",eur(inv))}${k("Resultado abierto",eur(unr),cls(unr))}${k("Resultado cerrado",eur(st.pl),cls(st.pl))}${k("Aciertos",st.win==null?"–":f(st.win,0)+" % de "+st.n+(st.n<10?" (pocas)":""))}</div>${groupsHtml()}
+  <h2>Nueva tesis</h2><div class="card"><div class="form">
+   <div><label for="s-sym">Ticker o nombre</label><input id="s-sym" data-ac="1" placeholder="IONQ o «ionq»" autocomplete="off"></div>
+   <div><label for="s-amt">Importe (€)</label><input id="s-amt" class="num" value="500" inputmode="decimal"></div>
+   <div><label for="s-ent">Precio de entrada ($)</label><input id="s-ent" class="num" placeholder="último cierre" inputmode="decimal"></div>
+   <div><label for="s-ev">Evento</label><select id="s-ev"><option value="">—</option>${S.events.map(e=>`<option value="${esc(e.id)}">${esc(e.title)}</option>`).join("")}</select></div>
+   <div><label for="s-tg">Objetivo (%)</label><input id="s-tg" class="num" placeholder="30" inputmode="decimal"></div>
+   <div><label for="s-st">Stop (%)</label><input id="s-st" class="num" placeholder="-15" inputmode="decimal"></div>
+   <div class="w2"><label for="s-th">Tesis: por qué debería subir y qué la invalida</label><textarea id="s-th"></textarea></div>
+   <div class="w4 note" id="sz" style="margin:0"></div><div class="w4" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pri" data-a="simadd">Abrir posición simulada</button>${sample?`<button data-a="devil" ${UI.busy?"disabled":""}>Que la rebata el abogado del diablo</button>`:WEB?`<button data-a="qdevil">Pedir crítica al abogado del diablo</button>`:""}</div></div>
+   ${UI.devil?`<div class="out" id="devil">${esc(UI.devil)}</div>`:`<div class="out" id="devil" style="display:none"></div>`}</div>
+  ${WEB?(()=>{const a=S.requests.filter(r=>r.kind==="abogado").sort((x,y)=>String(y.at).localeCompare(String(x.at))).slice(0,3);return a.length?`<h2>Críticas del abogado del diablo</h2>`+a.map(r=>`<div class="card" style="margin-bottom:8px"><div class="meta"><span class="tk">${esc(r.sym)}</span><span>${esc(String(r.at).replace("T"," ").slice(0,16))}</span>${r.status==="pendiente"?`<span class="badge b-rumor">en cola</span>`:""}</div><div class="mu" style="font-size:13px;margin-bottom:6px">Tesis: ${esc(r.thesis)}</div>${r.result&&r.result.text?`<div style="white-space:pre-wrap">${esc(r.result.text)}</div>`:""}</div>`).join(""):""})():""}
+  <h2>Abiertas</h2>`;
+  h+=open.length?`<div class="tw card" style="padding:6px"><table><tr><th>Valor</th><th>Abierta</th><th class="n">Importe</th><th class="n">Entrada</th><th class="n">Ahora</th><th class="n">%</th><th class="n">Resultado</th><th>Salida sugerida</th><th>Tesis</th><th></th></tr>${open.map(s=>{const r=simRow(s),pl=plan(s);const hit=r.r!=null&&(s.stop!=null&&r.r<=s.stop?" ⛔":s.target!=null&&r.r>=s.target?" 🎯":"");return `<tr><td><button class="tk" data-a="tk" data-s="${esc(s.sym)}">${esc(s.sym)}</button></td><td class="mu">${esc(day(s.opened))}</td><td class="n">${eur(s.amount)}</td><td class="n">${f(s.entry)}</td><td class="n">${f(r.now)}</td><td class="n ${cls(r.r)}">${pct(r.r)}${hit||""}</td><td class="n ${cls(r.pl)}">${eur(r.pl)}</td><td style="font-size:12.5px;min-width:170px">${pl?`${actB(pl.act)} <span class="mu">${esc(pl.why)}</span><div class="num mu">stop ${f(pl.stop)} · obj. ${f(pl.t1)} · riesgo ${f(pl.d,0)} %</div>`:`<span class="mu">sin datos</span>`}</td><td style="max-width:220px;font-size:12.5px" class="mu">${esc(s.thesis||"")}</td><td style="white-space:nowrap"><input class="num" style="width:74px;padding:3px 6px" id="x-${esc(s.id)}" value="${r.now!=null?r.now:""}" aria-label="Precio de salida"> <select id="m-${esc(s.id)}" style="width:104px;padding:3px 4px" aria-label="Motivo"><option>objetivo</option><option>stop</option><option>tesis rota</option><option>tiempo</option><option>intuición</option></select> <button class="sm" data-a="simclose" data-s="${esc(s.id)}">Cerrar</button> <button class="sm" data-a="del" data-c="sim" data-s="${esc(s.id)}" title="Borra la posición sin que cuente en las estadísticas">Eliminar</button></td></tr>`}).join("")}</table></div>`:`<div class="empty">Sin posiciones simuladas. Abre una arriba o prueba una cartera completa desde Carteras.</div>`;
+  if(closed.length)h+=`<h2>Cerradas</h2><div class="tw card" style="padding:6px"><table><tr><th>Valor</th><th>Abierta</th><th>Cerrada</th><th class="n">Entrada</th><th class="n">Salida</th><th class="n">%</th><th class="n">Resultado</th><th>Tesis</th><th></th></tr>${closed.map(s=>{const r=simRow(s);return `<tr><td class="num">${esc(s.sym)}</td><td class="mu">${esc(day(s.opened))}</td><td class="mu">${esc(day(s.closed))}</td><td class="n">${f(s.entry)}</td><td class="n">${f(s.exit)}</td><td class="n ${cls(r.r)}">${pct(r.r)}</td><td class="n ${cls(r.pl)}">${eur(r.pl)}</td><td style="max-width:260px;font-size:12.5px" class="mu">${esc(s.thesis||"")}</td><td><span class="mu" style="font-size:12px">${esc(s.reason||"")}</span> <button class="sm" data-a="void" data-s="${esc(s.id)}" title="La saca de las estadísticas sin borrarla">Anular</button></td></tr>`}).join("")}</table></div>`;
+  return h;
+}
+function groupsHtml(){const g={};S.sim.forEach(s=>{if(s.group&&!s.void)(g[s.group]=g[s.group]||[]).push(s)});const ks=Object.keys(g);if(!ks.length)return"";
+  return `<h2>Carteras en seguimiento</h2><div class="grid g3">`+ks.sort().reverse().map(k=>{const a=g[k],amt=a.reduce((x,s)=>x+(s.amount||0),0),pl=a.map(simRow).reduce((x,r)=>x+(r.pl||0),0),r=amt?pl/amt*100:null,rg=a[0].range,open=a.some(s=>s.status!=="closed");
+    return `<div class="card"><b>${esc(a[0].glabel||k)}</b> <span class="mu" style="font-size:12px">${esc(day(a[0].opened))} · ${a.length} valores · ${open?"abierta":"cerrada"}</span><div class="rng ${cls(r)}">${pct(r)} <span class="mu" style="font-size:13px">${eur(pl)}</span></div>${rg?`<div class="mu" style="font-size:12px">Escenario previsto: <span class="num">${pct(rg.low,0)} / ${pct(rg.base,0)} / ${pct(rg.high,0)}</span> · ${r==null?"":r<rg.low?"por debajo del rango":r>rg.high?"por encima del rango":"dentro del rango"}</div>`:""}</div>`}).join("")+`</div>`}
+function vReal(){
+  const open=S.real.filter(p=>p.status!=="closed"),closed=S.real.filter(p=>p.status==="closed").sort((a,b)=>String(b.closed).localeCompare(String(a.closed)));
+  const inv=open.reduce((x,p)=>x+(p.cost||0),0),val=open.reduce((x,p)=>x+(p.value||0),0),rea=closed.reduce((x,p)=>x+(p.realized||0),0);
+  const k=(l,v,c)=>`<div class="kpi card"><div class="l">${l}</div><div class="v ${c||""}">${v}</div></div>`;
+  let h=`<h1>Cartera real</h1><p class="sub">Sube una captura de tu cartera de Trade Republic y Claude extrae las posiciones. Cada captura nueva actualiza valores; al salir de una posición, anota lo que recibiste.</p>
+  <div class="grid g4">${k("Invertido",eur(inv))}${k("Valor actual",eur(val))}${k("Latente",eur(val-inv),cls(val-inv))}${k("Realizado",eur(rea),cls(rea))}</div>
+  <h2>Actualizar con captura</h2><div class="card">`;
+  const rdy=WEB?S.requests.filter(r=>r.kind==="captura"&&r.status==="hecho"&&!r.used&&r.result&&Array.isArray(r.result.positions)).sort((x,y)=>String(y.at).localeCompare(String(x.at)))[0]:null;
+  if(WEB&&!UI.shot)h+=`${rdy?`<div style="margin-bottom:10px"><button class="pri" data-a="shotload" data-s="${esc(rdy.id)}">Revisar la captura leída (${rdy.result.positions.length} posiciones)</button></div>`:""}${pend("captura")?`<div style="margin-bottom:10px"><span class="badge b-rumor">captura en cola</span> <span class="mu">los agentes la ordenan en su siguiente pasada</span></div>`:""}<input type="file" id="shot" accept="image/png,image/jpeg,image/webp" style="max-width:360px"> <span class="mu">${UI.busy?"Leyendo el texto de la captura en tu dispositivo…":""}</span><div class="note">El texto se extrae en tu dispositivo y se envía a la cola; la imagen no sale de él.</div>`;
+  else if(!sample&&!UI.shot)h+=`<div class="mu">La lectura de capturas no está disponible en esta vista. Puedes añadir posiciones a mano abajo.</div>`;
+  else if(UI.shot)h+=`<div style="margin-bottom:8px">Claude ha leído <b>${UI.shot.length}</b> posiciones. Revisa y corrige antes de guardar.</div><div class="tw"><table><tr><th></th><th>Nombre</th><th>Ticker</th><th class="n">Títulos</th><th class="n">Valor €</th><th class="n">Resultado €</th></tr>${UI.shot.map((p,i)=>`<tr><td><input type="checkbox" style="width:auto" id="sh-on-${i}" checked aria-label="Incluir"></td><td><input id="sh-n-${i}" value="${esc(p.name)}"></td><td><input id="sh-t-${i}" value="${esc(p.ticker||"")}" style="width:84px"></td><td><input class="num" id="sh-q-${i}" value="${esc(p.qty==null?"":p.qty)}" style="width:90px"></td><td><input class="num" id="sh-v-${i}" value="${esc(p.value_eur==null?"":p.value_eur)}" style="width:100px"></td><td><input class="num" id="sh-p-${i}" value="${esc(p.pnl_eur==null?"":p.pnl_eur)}" style="width:100px"></td></tr>`).join("")}</table></div><div style="margin-top:10px;display:flex;gap:8px"><button class="pri" data-a="shotsave">Guardar en la cartera</button><button data-a="shotcancel">Descartar</button></div>`;
+  else h+=`<input type="file" id="shot" accept="image/png,image/jpeg,image/webp" style="max-width:360px"> <span class="mu" id="shotst">${UI.busy?"Leyendo la captura…":""}</span><div class="note">La imagen se envía a Claude con tu cuenta solo para leer las posiciones; no se guarda.</div>`;
+  h+=`</div><h2>Posiciones abiertas</h2>`;
+  h+=open.length?`<div class="tw card" style="padding:6px"><table><tr><th>Posición</th><th class="n">Títulos</th><th class="n">Invertido</th><th class="n">Valor</th><th class="n">Latente</th><th class="n">%</th><th>Salida sugerida</th><th>Act.</th><th></th></tr>${open.map(p=>{const pl=(p.value||0)-(p.cost||0),r=p.cost?pl/p.cost*100:null,pr=p.sym?planReal(p):null;return `<tr><td>${esc(p.name)} ${p.sym?`<button class="tk" data-a="tk" data-s="${esc(p.sym)}">${esc(p.sym)}</button>`:""}${p.missing?` <span class="badge b-agotado">no sale en la última captura</span>`:""}</td><td class="n">${p.qty==null?"–":f(p.qty,4).replace(/,?0+$/,"")}</td><td class="n">${eur(p.cost)}</td><td class="n">${eur(p.value)}</td><td class="n ${cls(pl)}">${eur(pl)}</td><td class="n ${cls(r)}">${pct(r)}</td><td style="font-size:12.5px;min-width:160px">${pr?`${actB(pr[0])} <span class="mu">${esc(pr[1])}</span>`:`<span class="mu">${p.sym?"pulsa Actualizar precios":"añade el ticker para calcularla"}</span>`}</td><td class="mu">${esc(day(p.updated))}</td><td style="white-space:nowrap"><input class="num" style="width:92px;padding:3px 6px" id="rc-${esc(p.id)}" value="${p.value!=null?p.value:""}" aria-label="Importe recibido en euros"> <button class="sm" data-a="realclose" data-s="${esc(p.id)}">Salir</button> <button class="sm" data-a="del" data-c="real" data-s="${esc(p.id)}" title="Borra la posición sin registrar resultado">Eliminar</button></td></tr>`}).join("")}</table></div><div class="note">Para salir de una posición, escribe el importe recibido en euros y pulsa Salir.</div>`:`<div class="empty">Sin posiciones. Sube una captura o añade una a mano.</div>`;
+  h+=`<h2>Añadir a mano</h2><div class="card"><div class="form"><div class="w2"><label for="r-n">Nombre</label><input id="r-n" placeholder="IonQ"></div><div><label for="r-t">Ticker o nombre</label><input id="r-t" data-ac="1" placeholder="IONQ" autocomplete="off"></div><div><label for="r-q">Títulos</label><input id="r-q" class="num" inputmode="decimal"></div><div><label for="r-c">Invertido (€)</label><input id="r-c" class="num" inputmode="decimal"></div><div><label for="r-v">Valor actual (€)</label><input id="r-v" class="num" inputmode="decimal"></div><div class="w2" style="align-self:end"><button data-a="realadd">Añadir posición</button></div></div></div>`;
+  if(closed.length)h+=`<h2>Posiciones cerradas</h2><div class="tw card" style="padding:6px"><table><tr><th>Posición</th><th>Abierta</th><th>Cerrada</th><th class="n">Invertido</th><th class="n">Recibido</th><th class="n">Ganado / perdido</th><th class="n">%</th><th></th></tr>${closed.map(p=>`<tr><td>${esc(p.name)}</td><td class="mu">${esc(day(p.opened))}</td><td class="mu">${esc(day(p.closed))}</td><td class="n">${eur(p.cost)}</td><td class="n">${eur(p.proceeds)}</td><td class="n ${cls(p.realized)}">${eur(p.realized)}</td><td class="n ${cls(p.realized)}">${pct(p.cost?p.realized/p.cost*100:null)}</td><td><button class="sm" data-a="del" data-c="real" data-s="${esc(p.id)}">Borrar</button></td></tr>`).join("")}</table></div>`;
+  return h;
+}
+function vDiario(){
+  const st=stats(S.sim),rc=S.real.filter(p=>p.status==="closed"),rw=rc.filter(p=>p.realized>0).length;
+  const k=(l,v,c)=>`<div class="kpi card"><div class="l">${l}</div><div class="v ${c||""}">${v}</div></div>`;
+  let h=`<h1>Diario</h1><p class="sub">Lo que el sistema aprende: los agentes comparan sus escenarios con lo que pasó y con tus operaciones cerradas, y ajustan el peso de fuentes y señales.</p>
+  <div class="grid g4">${k("Simuladas cerradas",st.n)}${k("Ganancia media",pct(st.aw),"up")}${k("Pérdida media",pct(st.al),"dn")}${k("Reales cerradas",rc.length?rw+" de "+rc.length+" en verde":"–")}</div><h2>Lecciones y calibración</h2>`;
+  const j=S.journal.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  h+=j.length?j.map(x=>`<div class="card" style="margin-bottom:8px"><div class="meta"><span class="badge b-agotado">${esc(x.kind||"nota")}</span><span>${esc(day(x.at))}</span></div>${esc(x.text)}</div>`).join(""):`<div class="empty">Aún no hay lecciones. Hacen falta eventos con unos días de recorrido y operaciones cerradas.</div>`;
+  const rc2=S.calls.filter(c=>c.resolved),br=rc2.length?rc2.reduce((a,c)=>a+(c.brier||0),0)/rc2.length:null,cov=rc2.length?rc2.filter(c=>c.inside).length/rc2.length*100:null;
+  h+=`<h2>Predicciones de los agentes</h2><div class="grid g4">${k("Registradas",S.calls.length)}${k("Vencidas",rc2.length)}${k("Brier (0 perfecto, 0,25 azar)",br==null?"–":f(br,3))}${k("Dentro del rango 80 %",cov==null?"–":f(cov,0)+" %")}</div><div class="note">Cada pasada los agentes apuntan, por evento y valor, la probabilidad de subida a 10 sesiones y un rango. Al vencer se puntúan aunque no hayas operado, para no depender de pocas operaciones.</div>`;
+  h+=`<h2>Cómo trabajan los agentes</h2><div class="card" style="font-size:14px">${[["Scout","rastrea noticias, fuentes oficiales, blogs y publicaciones de X indexadas, sector por sector"],["Verificador","agrupa señales en eventos, puntúa credibilidad y asigna la fase del rumor"],["Mapeador","liga cada evento a empresas: impacto directo, segunda derivada y perdedores"],["Quant","carga precios históricos y calcula volatilidad, caída desde máximos y cuánto está ya en precio"],["Abogado del diablo","escribe el argumento en contra de cada tesis"],["Carteras","arma los tres perfiles con peso por volatilidad"],["Diario","compara escenarios con resultados y anota lo aprendido"]].map(a=>`<div style="margin:4px 0"><b>${a[0]}</b> <span class="mu">— ${a[1]}</span></div>`).join("")}</div>`;
+  return h;
+}
+function vPerfil(){
+  const c=CFG(),now=Date.now(),inD=(u,d)=>now-new Date(u.at).getTime()<d*864e5,u7=S.usage.filter(u=>inD(u,7)),u30=S.usage.filter(u=>inD(u,30));
+  const cnt=(a,kd)=>a.filter(u=>u.kind===kd).length,sum=(a,fld)=>a.reduce((x,u)=>x+(u[fld]||0),0);
+  const k=(l,v,c2)=>`<div class="kpi card"><div class="l">${l}</div><div class="v ${c2||""}">${v}</div></div>`;
+  let h=`<h1>Perfil</h1><p class="sub">Tus ajustes, lo que el sistema ha aprendido de tus cierres y lo que consume de tu plan de Claude.</p>`;
+  if(WEB){const rq=S.requests.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,10),KN={analisis:"Análisis profundo",abogado:"Abogado del diablo",captura:"Lectura de captura"};
+    h+=`<h2>Cuenta</h2><div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div><b>${esc(AUTH.email)}</b> <span class="mu">· ${ROLE==="admin"?"administrador":"miembro"}</span></div><span style="flex:1"></span><button data-a="logout">Cerrar sesión</button></div>
+    <h2>Peticiones a los agentes de Claude</h2>${rq.length?`<div class="tw card" style="padding:6px"><table><tr><th>Cuándo</th><th>Qué</th><th>Sobre</th><th>Estado</th><th></th></tr>${rq.map(r=>`<tr><td class="mu">${esc(String(r.at).replace("T"," ").slice(0,16))}</td><td>${esc(KN[r.kind]||r.kind)}</td><td class="mu">${esc(r.sym||(S.events.find(e=>e.id===r.event)||{}).title||"")}</td><td><span class="badge ${r.status==="pendiente"?"b-rumor":r.status==="hecho"?"b-confirmado":"b-desmentido"}">${esc(r.status)}</span></td><td><button class="sm" data-a="del" data-c="requests" data-s="${esc(r.id)}">Quitar</button></td></tr>`).join("")}</table></div>`:`<div class="empty">Sin peticiones. Se crean con los botones de análisis profundo, abogado del diablo y captura.</div>`}<div class="note">La web no puede usar tu plan de Claude directamente: deja la petición en cola y los agentes la resuelven en su siguiente pasada, cada hora entre las 9:00 y las 23:00. Para que corran en el momento, pídeselo a Claude en el chat («lanza Augur»).</div>`;
+    if(ROLE==="admin")h+=`<h2>Personas invitadas</h2><div class="card">${S.members.map(m=>`<div style="display:flex;gap:10px;align-items:center;margin:4px 0"><span>${esc(m.email)}</span><span class="mu" style="font-size:12px">${m.role==="admin"?"administrador":"miembro"}</span><span style="flex:1"></span>${m.role==="admin"?"":`<button class="sm" data-a="memdel" data-s="${esc(m.email)}">Quitar</button>`}</div>`).join("")}<div style="display:flex;gap:8px;margin-top:10px"><input id="m-email" type="email" placeholder="correo@ejemplo.com" style="max-width:300px" aria-label="Correo a invitar"><button data-a="memadd">Invitar</button></div><div class="note">La persona invitada crea su cuenta con ese correo desde la pantalla de entrada. Ve la portada, las carteras y los expertos; su simulación, su cartera real y sus ajustes son privados y solo suyos.</div></div>`}
+  h+=`
+  <h2>Consumo de tu plan</h2><div class="grid g4">${k("Pasadas de agentes, 7 días",cnt(u7,"pasada"))}${k("Búsquedas web, 7 días",sum(u7,"searches"))}${k("Llamadas de herramientas, 7 días",sum(u7,"tools"))}${k("Usos de Claude en la app, 7 días",u7.filter(u=>u.kind!=="pasada"&&u.kind!=="revisión").length)}</div>
+  <div class="grid g4" style="margin-top:12px">${k("Pasadas, 30 días",cnt(u30,"pasada"))}${k("Minutos de agentes, 30 días",f(sum(u30,"minutes"),0))}${k("Tokens estimados, 30 días",sum(u30,"tokens")?f(sum(u30,"tokens")/1e6,2)+" M":"–")}${k("Capturas leídas, 30 días",cnt(u30,"captura"))}</div>
+  <div class="note">La app registra su propia actividad; no puede leer el porcentaje de tu plan que llevas gastado. Ese dato exacto está en los ajustes de uso de tu cuenta de Claude. Los tokens son la estimación que anota cada pasada.</div>`;
+  const last=S.usage.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,12);
+  if(last.length)h+=`<div class="tw card" style="padding:6px;margin-top:12px"><table><tr><th>Cuándo</th><th>Qué</th><th class="n">Búsquedas</th><th class="n">Herramientas</th><th class="n">Min</th><th>Nota</th></tr>${last.map(u=>`<tr><td class="mu">${esc(String(u.at).replace("T"," ").slice(0,16))}</td><td>${esc(u.kind)}</td><td class="n">${u.searches==null?"–":u.searches}</td><td class="n">${u.tools==null?"–":u.tools}</td><td class="n">${u.minutes==null?"–":u.minutes}</td><td class="mu" style="font-size:12.5px">${esc(u.note||"")}</td></tr>`).join("")}</table></div>`;
+  const cells=Object.entries(RL.cells).sort((a,b)=>a[0].localeCompare(b[0]));
+  h+=`<h2>Fiabilidad aprendida de tus cierres</h2>`+(cells.length?`<div class="tw card" style="padding:6px"><table><tr><th>Señal</th><th class="n">Cierres</th><th class="n">Aciertos brutos</th><th class="n">Tasa ajustada</th><th class="n">Peso</th></tr>${cells.map(([n,q])=>`<tr><td>${esc(n.replace(":"," · "))}</td><td class="n">${q.c}</td><td class="n">${f(q.k/q.n*100,0)} %</td><td class="n ${q.p>RL.p0?"up":"dn"}">${f(q.p*100,0)} %</td><td class="n">${f(q.l*100,0)} %</td></tr>`).join("")}</table></div><div class="note">Tasa base actual: ${f(RL.p0*100,0)} %. Cada tasa se contrae hacia la base (equivale a 10 cierres previos), así que con pocas muestras casi no mueve nada. Las operaciones reales pesan 1,5 veces las simuladas. La credibilidad de la portada se corrige con estas tasas cada vez que cierras una posición.</div>`:`<div class="empty">Se rellenará al cerrar posiciones abiertas desde ahora: cada una guarda la fase, el sector y lo descontado que estaba el evento al entrar.</div>`);
+  const xw=x=>((x.hits||0)+2)/((x.hits||0)+(x.misses||0)+4),bySec={};S.experts.forEach(x=>(bySec[x.sector||"Otros"]=bySec[x.sector||"Otros"]||[]).push(x));
+  h+=`<h2>Expertos de referencia por sector</h2>`+(S.experts.length?`<div class="tw card" style="padding:6px"><table><tr><th>Sector</th><th>Quién</th><th>Dónde publica</th><th class="n">Avisos</th><th class="n">Aciertos</th><th class="n">Adelanto medio</th><th class="n">Peso</th><th></th></tr>${Object.keys(bySec).sort().map(sec=>bySec[sec].sort((a,b)=>xw(b)-xw(a)).map(x=>{const n=(x.hits||0)+(x.misses||0);return `<tr><td class="mu">${esc(sec)}</td><td>${esc(x.name)}${x.proposed?` <span class="badge b-rumor">propuesto por los agentes</span>`:""}<div class="mu" style="font-size:12px">${esc(x.why||"")}</div></td><td>${https(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.where||"enlace")}</a>`:esc(x.where||"")}</td><td class="n">${n}</td><td class="n">${n?f((x.hits||0)/n*100,0)+" %":"–"}</td><td class="n">${x.lead_days!=null?f(x.lead_days,1)+" d":"–"}</td><td class="n ${xw(x)>.5?"up":xw(x)<.5?"dn":""}">${f(xw(x)*100,0)}</td><td><button class="sm" data-a="del" data-c="experts" data-s="${esc(x.id)}">Quitar</button></td></tr>`}).join("")).join("")}</table></div>`:`<div class="empty">Sin expertos todavía.</div>`)+`<div class="card" style="margin-top:12px"><div class="form"><div><label for="e-n">Nombre</label><input id="e-n" placeholder="Nombre y apellido"></div><div><label for="e-s">Sector</label><input id="e-s" placeholder="Energía nuclear"></div><div class="w2"><label for="e-u">Dónde publica (enlace https a su blog, X, Substack o canal)</label><input id="e-u" placeholder="https://"></div><div class="w4"><button data-a="expadd">Añadir experto</button></div></div><div class="note">El peso empieza en 50 y se mueve con cada aviso que los agentes registran y resuelven: sube si lo que dijo se confirmó, baja si no. Un aviso de un experto sin más fuentes puede llegar a credibilidad 30 + 30 × peso, frente al tope de 25 de una cuenta anónima.</div></div>`;
+  h+=`<h2>Ajustes</h2><div class="card"><div class="form"><div><label for="c-cap">Capital de referencia (€)</label><input id="c-cap" class="num" value="${esc(c.capital)}" inputmode="decimal"></div><div><label for="c-risk">Riesgo por operación (%)</label><input id="c-risk" class="num" value="${esc(c.risk)}" inputmode="decimal"></div><div class="w2"><label for="c-tg">Canales públicos de Telegram, separados por comas (nombre o enlace t.me)</label><input id="c-tg" value="${esc((c.telegram||[]).join(", "))}"></div><div class="w4"><button class="pri" data-a="cfgsave">Guardar ajustes</button></div></div><div class="note">Los agentes leen estos canales en cada pasada como aviso temprano. Un rumor que solo sale en Telegram o redes nunca pasa de credibilidad 25 hasta que lo confirme una fuente primaria o el propio mercado.</div></div>`;
+  return h;
+}
+function render(){
+  RL=reliab();const v=view();
+  $("#nav").innerHTML=VIEWS.map(x=>`<a href="#${x[0]}" class="${x[0]===v?"on":""}">${x[1]}</a>`).join("");
+  if(WEB&&AUTH.state!=="in"){$("#nav").innerHTML="";$("#upd").style.display="none";$("#run").textContent="";const kp={};document.querySelectorAll("main input").forEach(e=>{if(e.id)kp[e.id]=e.value});$("#main").innerHTML=authHtml();for(const i in kp){const e=document.getElementById(i);if(e)e.value=kp[i]}return}
+  $("#upd").style.display=db&&(mcp||WEB)?"":"none";$("#upd").disabled=UI.loading;$("#upd").textContent=UI.loading?"Actualizando…":"Actualizar precios";
+  $("#run").textContent=S.meta.last_run?"Última pasada: "+String(S.meta.last_run).replace("T"," ").slice(0,16):"";
+  const keep={};document.querySelectorAll("main input:not([type=file]):not([type=checkbox]),main textarea,main select").forEach(e=>{if(e.id)keep[e.id]=e.value});
+  const act=document.activeElement&&document.activeElement.id;
+  let h="";
+  if(!S.ready)h=`<div class="empty">Cargando datos…${S.slow?" Está tardando; puede que no haya conexión con los datos todavía.":""}</div>`;
+  else{
+    if(S.nodb)h+=`<div class="empty" style="margin-bottom:14px">No se puede acceder a los datos en esta vista. Ábrela con tu sesión de Claude iniciada.</div>`;
+    else if(S.slow)h+=`<div class="note" style="margin-bottom:10px">Puede que los datos no estén al día.</div>`;
+    h+={portada:vPortada,carteras:vCarteras,simulacion:vSim,real:vReal,diario:vDiario,perfil:vPerfil}[v]();
+  }
+  $("#main").innerHTML=h;
+  for(const id in keep){const e=document.getElementById(id);if(e&&!/^(x-|rc-|c-|a-)/.test(id))e.value=keep[id]}
+  if(act){const e=document.getElementById(act);if(e&&e.focus){e.focus()}}
+  const sh=$("#shot");if(sh)sh.onchange=()=>readShot(sh.files[0]);
+}
+
+/* ---------- acciones ---------- */
+const need=()=>{if(!db){toast("Sin acceso a los datos en esta vista");return false}return true};
+async function w(p,msg){try{await p;if(msg)toast(msg)}catch(e){toast("No se pudo guardar"+(e&&e.code?" ("+e.code+")":""))}}
+async function ensureWatch(sym){if(db&&sym&&!S.tickers[sym])try{await db.doc("watch/"+sym).set({added:today()})}catch(e){}}
+const SYM=/^[A-Z0-9.\-]{1,10}$/;
+async function simAdd(o){
+  const sym=String(o.sym||"").trim().toUpperCase();if(!SYM.test(sym))return toast("Ticker no válido");
+  const entry=num(o.entry)||px(sym);if(!entry)return toast("Indica el precio de entrada: aún no hay datos de "+sym);
+  const amount=num(o.amount);if(!amount||amount<=0)return toast("Importe no válido");
+  const snap=snapOf(sym,o.event),d={sym,amount,entry,peak:entry,thesis:String(o.thesis||"").slice(0,1200),target:num(o.target),stop:num(o.stop),event:o.event||snap.event||"",snap:JSON.parse(JSON.stringify(snap)),src:o.src||"manual",status:"open",opened:today()};
+  if(o.group){d.group=o.group;d.glabel=o.glabel||"";if(o.range)d.range=o.range}
+  await db.collection("sim").add(d);
+  ensureWatch(sym);
+}
+async function devil(){
+  const sym=$("#s-sym").value.trim().toUpperCase(),th=$("#s-th").value.trim();if(!sym||!th)return toast("Escribe ticker y tesis");
+  const t=S.tickers[sym],ev=S.events.filter(e=>(e.tickers||[]).some(x=>String(x.sym).toUpperCase()===sym)).map(e=>({titulo:e.title,fase:e.phase,credibilidad:e.cred,ya_en_precio:e.priced,resumen:e.summary,en_contra:e.bear}));
+  const data={ticker:sym,datos:t?{nombre:t.name,precio:t.px,var_5_sesiones_pct:t.chg5,var_1_mes_pct:t.chg21,volatilidad_anual_pct:t.vol,desde_max_5a_pct:t.dd,volumen_relativo:t.rvol,nota:t.note}:null,eventos:ev,tesis:th,objetivo_pct:num($("#s-tg").value),stop_pct:num($("#s-st").value)};
+  UI.busy=true;UI.devil="Pensando…";render();
+  try{const r=await sample("Eres el abogado del diablo de un inversor particular que opera a corto plazo sobre rumores de mercado. Con SOLO los datos de abajo (no tienes acceso a internet; no inventes cifras ni noticias), rebate su tesis en español, directo y sin relleno: 1) los tres puntos más débiles, 2) qué tendría que ser verdad para que funcione, 3) qué señal concreta la invalidaría, 4) si objetivo y stop son coherentes con la volatilidad. Máximo 180 palabras. No des una recomendación de compra o venta.\n\n"+JSON.stringify(data),{cache:false,onText:({text})=>{UI.devil=text;const e=$("#devil");if(e){e.style.display="block";e.textContent=text}}});UI.devil=r.text;logUse("abogado")}
+  catch(e){UI.devil=e&&e.text?e.text:"";toast(e&&e.code==="rate_limited"?"Límite de uso alcanzado; prueba más tarde":e&&e.code==="not_granted"?"No has dado permiso para usar Claude aquí":"No se pudo completar el análisis")}
+  UI.busy=false;render();
+}
+async function readShot(file){
+  if(WEB){if(!file||!db)return;UI.busy=true;render();try{const t=(await ocr(file)||"").trim();if(t.length<20)toast("No he podido leer texto en la imagen");else{await ask("captura",{text:t.slice(0,6000)});toast("Captura enviada a la cola de los agentes")}}catch(e){toast("No se pudo leer la captura")}UI.busy=false;render();return}
+  if(!file||!sample)return;UI.busy=true;render();
+  try{
+    const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images){toast("Esta vista no puede enviar imágenes a Claude");UI.busy=false;render();return}
+    const r=await sample.json('La imagen es una captura de la app del bróker Trade Republic con la cartera de un inversor. Extrae cada posición visible. Responde SOLO con JSON: {"positions":[{"name":string,"ticker":string|null,"qty":number|null,"value_eur":number|null,"pnl_eur":number|null,"pnl_pct":number|null}]}. "name" es el nombre tal como aparece; "ticker" solo si lo conoces con seguridad para un valor cotizado en EE. UU., si no null; importes en euros como número con punto decimal y signo; no inventes datos que no se vean. Si no es una cartera, devuelve {"positions":[]}.',{images:[file],cache:false});
+    const a=(r&&Array.isArray(r.positions)?r.positions:[]).filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,80),ticker:p.ticker?String(p.ticker).toUpperCase().slice(0,10):"",qty:num(p.qty),value_eur:num(p.value_eur),pnl_eur:num(p.pnl_eur),pnl_pct:num(p.pnl_pct)}));
+    logUse("captura");if(!a.length)toast("No he visto posiciones en la imagen");else UI.shot=a;
+  }catch(e){toast(e&&e.code==="image_rejected"?"Imagen no válida; prueba con otra captura":e&&e.code==="rate_limited"?"Límite de uso alcanzado; prueba más tarde":"No se pudo leer la captura")}
+  UI.busy=false;render();
+}
+/* Precios: la página pide las fichas a la base de datos del backend (Supabase) con tu conector y las guarda */
+function findCards(p){
+  if(Array.isArray(p)&&p[0]&&Array.isArray(p[0].r))return p[0].r;
+  const out=[];(function walk(v){if(typeof v==="string")out.push(v);else if(v&&typeof v==="object")Object.values(v).forEach(walk)})(p);
+  for(const s of out){const i=s.indexOf('[{"r":'),j=s.lastIndexOf("}]");if(i>=0&&j>i){try{const a=JSON.parse(s.slice(i,j+2));if(a[0]&&Array.isArray(a[0].r))return a[0].r}catch(e){}}
+    try{const q=JSON.parse(s);const r=findCards(q);if(r)return r}catch(e){}}
+  return null;
+}
+function wanted(){const a=new Set(Object.keys(S.tickers));S.events.forEach(e=>(e.tickers||[]).forEach(x=>a.add(String(x.sym).toUpperCase())));Object.values(S.ports).forEach(p=>(p.items||[]).forEach(i=>a.add(String(i.sym).toUpperCase())));S.sim.forEach(s=>s.status!=="closed"&&a.add(s.sym));S.real.forEach(p=>p.status!=="closed"&&p.sym&&a.add(p.sym));S.watch.forEach(x=>a.add(x.id.toUpperCase()));return[...a].filter(s=>SYM.test(s))}
+async function refreshPrices(){
+  if(WEB){if(!db||UI.loading)return;const sy=wanted();if(!sy.length)return toast("No hay valores que actualizar");UI.loading=true;render();let n=0,b=[];
+    try{for(let i=0;i<sy.length;i+=3){const r=await sb.rpc("augur_refresh",{syms:sy.slice(i,i+3)});if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x.error)b.push(x.sym);else n++})}
+      await load();for(const x of S.watch)if(S.tickers[x.id.toUpperCase()])await db.doc("watch/"+x.id).delete();
+      for(const q of S.sim){const p=px(q.sym);if(q.status!=="closed"&&p&&p>(q.peak||q.entry||0))await db.doc("sim/"+q.id).update({peak:p})}
+      toast(n+" valores actualizados"+(b.length?" · sin datos: "+b.join(", "):""))}catch(e){toast(n?n+" actualizados; el resto falló":"No se pudieron cargar precios")}
+    UI.loading=false;render();return}
+  if(!mcp||!db||UI.loading)return;const syms=wanted();if(!syms.length)return toast("No hay valores que actualizar");
+  UI.loading=true;render();let ok=0,bad=[];
+  try{for(let i=0;i<syms.length;i+=5){const part=syms.slice(i,i+5);
+    const res=await mcp.callTool("Supabase","execute_sql",{project_id:PROJECT,query:"select augur.cards(array['"+part.join("','")+"'], true) r;"});
+    const cards=findCards(res&&res.payload!==undefined?res.payload:res);if(!cards)throw{code:"formato"};
+    for(const c of cards){if(!c||!c.sym)continue;const sym=String(c.sym).toUpperCase();if(c.error){bad.push(sym);continue}
+      const d={updated:today()};["px","px_dt","chg5","chg21","hi","hi_dt","lo","hi52","lo52","dd","vol","rvol","sma50","sma200"].forEach(k=>{if(c[k]!=null)d[k]=c[k]});if(Array.isArray(c.c))d.c=c.c.map(Number).filter(isFinite);
+      const ref=db.doc("tickers/"+sym);if(S.tickers[sym])await ref.update(d);else await ref.set(d);ok++;
+      if(S.watch.some(x=>x.id.toUpperCase()===sym))await db.doc("watch/"+sym).delete();
+      for(const q of S.sim)if(q.status!=="closed"&&q.sym===sym&&c.px>(q.peak||q.entry||0))await db.doc("sim/"+q.id).update({peak:c.px})}}
+    toast(ok+" valores actualizados"+(bad.length?" · sin datos: "+bad.join(", "):""));
+  }catch(e){toast(ok?ok+" actualizados; el resto falló":"No se pudieron cargar precios"+(e&&e.code?" ("+e.code+")":""))}
+  UI.loading=false;render();
+}
+/* Análisis profundo: Claude razona con los datos de la app y puede pedir fichas de más valores */
+async function cardsFor(syms){syms=syms.map(x=>String(x).toUpperCase()).filter(x=>SYM.test(x)).slice(0,6);const out=[],miss=[];
+  syms.forEach(x=>{const t=S.tickers[x];if(t&&t.vol!=null)out.push({ticker:x,nombre:t.name,precio:t.px,var_5_sesiones:t.chg5,var_1_mes:t.chg21,volatilidad_anual:t.vol,volumen_relativo:t.rvol,desde_max_5a:t.dd});else miss.push(x)});
+  if(miss.length&&mcp){const res=await mcp.callTool("Supabase","execute_sql",{project_id:PROJECT,query:"select augur.cards(array['"+miss.join("','")+"'], false) r;"});const cs=findCards(res&&res.payload!==undefined?res.payload:res)||[];
+    for(const c of cs){if(!c||!c.sym)continue;if(c.error){out.push({ticker:c.sym,error:"sin datos"});continue}const nm=(SYMS.find(r=>r[0]===c.sym)||[])[1]||"";out.push({ticker:c.sym,nombre:nm,precio:c.px,var_5_sesiones:c.chg5,var_1_mes:c.chg21,volatilidad_anual:c.vol,volumen_relativo:c.rvol,desde_max_5a:c.dd});
+      const d={name:nm,updated:today()};["px","px_dt","chg5","chg21","hi","hi_dt","lo","dd","vol","rvol"].forEach(k=>{if(c[k]!=null)d[k]=c[k]});if(db&&!S.tickers[c.sym])db.doc("tickers/"+c.sym).set(d).catch(()=>{})}}
+  else miss.forEach(x=>out.push({ticker:x,error:"sin datos en la app"}));return out}
+function deepDlg(e,text,busy){const m=/CARTERA:\s*(.+)$/m.exec(text||"");$("#dlg").innerHTML=`<button class="x" data-a="close">Cerrar</button><h3 style="font-size:17px">Análisis profundo</h3><p class="sub">${esc(e.title)}</p><div class="out" id="deepout" style="max-height:60vh;overflow:auto">${esc(text||"Pensando… puede tardar uno o dos minutos.")}</div><div class="note">${WEB?"Análisis hecho por los agentes en su pasada, con búsqueda web.":"Claude razona con los datos guardados en la app y las fichas de precio que pide; aquí no navega por internet."} Es un análisis para contrastar, no una recomendación.</div>${busy?"":`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">${m?`<button class="pri" data-a="deepimp" data-s="${esc(m[1])}">Llevar la cartera propuesta a simulación</button>`:""}<button data-a="${WEB?"qdeep":"deep"}" data-s="${esc(e.id)}">${WEB?"Pedir otro análisis":"Repetir análisis"}</button></div>`}`;$("#ov").classList.add("on")}
+async function deep(id){const e=S.events.find(x=>x.id===id);if(!e||!sample||UI.busy)return;UI.busy=true;deepDlg(e,"",true);
+  const tk=(e.tickers||[]).map(x=>{const t=S.tickers[String(x.sym).toUpperCase()]||{};return{ticker:x.sym,papel:x.role,motivo:x.why,nombre:t.name,precio:t.px,var_5_sesiones:t.chg5,var_1_mes:t.chg21,volatilidad_anual:t.vol,volumen_relativo:t.rvol,desde_max_5a:t.dd,nota:t.note}});
+  const data={evento:{titulo:e.title,sector:e.sector,fase:e.phase,credibilidad:credAdj(e),ya_en_precio:pricedOf(e),resumen:e.summary,en_contra:e.bear,vigilar:e.watch,avisos:e.flags,visto_desde:e.first_seen,fuentes:(e.sources||[]).map(x=>({quien:x.t,tipo:tierOf(x)}))},valores:tk,capital:CFG().capital,riesgo_por_operacion_pct:CFG().risk,fiabilidad_aprendida:Object.entries(RL.cells).map(([k,q])=>({senal:k,cierres:q.c,tasa_ajustada:Math.round(q.p*100)}))};
+  const prompt="Eres el analista de un inversor particular que opera a corto plazo (días o pocas semanas) sobre rumores de mercado, y quiere entrar antes de que el rumor esté en precio. Analiza a fondo el evento de abajo. No tienes internet: usa solo estos datos y las herramientas; no inventes noticias, cifras ni fuentes. Si hay herramientas, úsalas para buscar hasta 6 valores más del mismo tema que puedan ser más volátiles o que aún no se hayan movido, y pide sus fichas para comprobarlo con datos.\n\nResponde en español, en texto plano sin markdown, con estas secciones en mayúsculas y en este orden:\nVEREDICTO: dos frases; di claramente si se llega pronto, a tiempo o tarde.\nVALORES VOLÁTILES: de 3 a 6 valores, uno por línea: TICKER, nombre, volatilidad anual, cuánto se ha movido ya y por qué es candidato.\nPONDERACIÓN: peso en % de cada uno (suman 100) con una frase de justificación; más peso a lo que no se ha movido y menos a lo más volátil.\nPOR QUÉ PUEDE FUNCIONAR: 3 puntos concretos.\nPOR QUÉ NO: 3 puntos concretos (dilución, movimiento ya hecho, fuentes débiles, liquidez, lo que proceda).\nQUÉ LO CONFIRMARÍA Y QUÉ LO INVALIDA: señales observables.\nSALIDA: stop y objetivo en % coherentes con la volatilidad, y límite de tiempo.\nLa última línea, exactamente con este formato y solo tickers analizados: CARTERA: TICKER peso; TICKER peso\nMáximo 380 palabras. Nada de recomendaciones personalizadas de compra o venta: son escenarios.\n\nDATOS:\n"+JSON.stringify(data);
+  const opts={modelTier:"complex",cache:false,onText:({text})=>{const o=$("#deepout");if(o){o.textContent=text;o.scrollTop=o.scrollHeight}}};
+  try{const lim=await sample.limits().catch(()=>null);if(lim&&lim.tools){delete opts.cache;opts.tools=[{name:"buscar_valores",description:"Busca valores cotizados en EE. UU. por nombre, ticker o sector. Devuelve hasta 12 con ticker, nombre, sector y capitalización en millones de dólares.",inputSchema:{type:"object",properties:{texto:{type:"string"}},required:["texto"]},execute:async i=>{const q=String(i.texto||"").toUpperCase().slice(0,30);if(q.length<2)throw new Error("texto demasiado corto");return SYMS.filter(r=>r[0].startsWith(q)||r[1].toUpperCase().includes(q)||r[2].toUpperCase().includes(q)).slice(0,12).map(r=>({ticker:r[0],nombre:r[1],sector:r[2],cap_musd:r[3]}))}},
+      {name:"ficha_valores",description:"Devuelve datos de precio de hasta 6 tickers: precio, variación a 5 sesiones y a 1 mes en %, volatilidad anual en %, volumen relativo y caída desde el máximo de 5 años.",inputSchema:{type:"object",properties:{tickers:{type:"array",items:{type:"string"}}},required:["tickers"]},execute:async i=>cardsFor(Array.isArray(i.tickers)?i.tickers:[])}]}
+    const r=await sample(prompt,opts);const txt=r.text+(r.truncated?"\n\n(Respuesta cortada por longitud.)":"");if(db)await db.doc("analyses/"+id).set({at:new Date().toISOString(),text:txt.slice(0,12000)}).catch(()=>{});logUse("análisis");UI.busy=false;deepDlg(e,txt,false)}
+  catch(err){UI.busy=false;deepDlg(e,(err&&err.text?err.text+"\n\n":"")+(err&&err.code==="rate_limited"?"Límite de uso de tu plan alcanzado; prueba más tarde.":err&&err.code==="not_granted"?"No has dado permiso para usar Claude en esta página.":"No se pudo completar el análisis."),false)}
+}
+const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+async function shotSave(){
+  const rows=UI.shot.map((p,i)=>$("#sh-on-"+i).checked?{name:$("#sh-n-"+i).value.trim(),sym:$("#sh-t-"+i).value.trim().toUpperCase(),qty:num($("#sh-q-"+i).value),value:num($("#sh-v-"+i).value),pnl:num($("#sh-p-"+i).value),pp:p.pnl_pct}:null).filter(p=>p&&p.name);
+  const open=S.real.filter(p=>p.status!=="closed"),seen=new Set();
+  for(const r of rows){
+    const m=open.find(p=>!seen.has(p.id)&&(norm(p.name)===norm(r.name)||(r.sym&&p.sym===r.sym)));
+    if(m){seen.add(m.id);const u={updated:today(),missing:false};if(r.value!=null)u.value=r.value;if(r.qty!=null)u.qty=r.qty;if(r.sym)u.sym=r.sym;await db.doc("real/"+m.id).update(u)}
+    else{const v=r.value||0,cost=r.pnl!=null?v-r.pnl:r.pp!=null&&r.pp>-100?v/(1+r.pp/100):v;const d0={name:r.name.slice(0,80),sym:SYM.test(r.sym)?r.sym:"",qty:r.qty,cost:Math.round(cost*100)/100,value:v,status:"open",opened:today(),updated:today(),missing:false};if(d0.sym&&evOf(d0.sym))d0.snap=JSON.parse(JSON.stringify(snapOf(d0.sym)));await db.collection("real").add(d0);if(SYM.test(r.sym))ensureWatch(r.sym)}
+  }
+  for(const p of open)if(!seen.has(p.id)&&!p.missing)await db.doc("real/"+p.id).update({missing:true});
+  UI.shot=null;toast("Cartera actualizada");render();
+}
+document.addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-a]");if(!ev.target.closest("#ac")&&!ev.target.dataset.ac)$("#ac").style.display="none";if(ev.target.id==="ov"){$("#ov").classList.remove("on");return}
+  if(!b)return;const a=b.dataset.a,s=b.dataset.s;
+  if(a==="acpick")return acPick(s);
+  if(WEB&&["login","signup","forgot","newpass","logout"].includes(a)){
+    if(a==="logout"){await sb.auth.signOut();location.reload();return}
+    if(a==="newpass"){const p=$("#a-new").value;if(p.length<8)return toast("Mínimo 8 caracteres");const r=await sb.auth.updateUser({password:p});if(r.error)return toast("No se pudo cambiar la contraseña");AUTH.recover=false;toast("Contraseña cambiada");const g=await sb.auth.getSession();return onSession(g.data.session)}
+    const em=$("#a-email").value.trim(),pw=$("#a-pass").value,back=location.origin+location.pathname;if(!/^\S+@\S+\.\S+$/.test(em))return toast("Escribe tu correo");
+    if(a==="forgot"){const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});return toast(r.error?"No se pudo enviar el correo":"Te he enviado un correo para cambiar la contraseña")}
+    if(pw.length<8)return toast("La contraseña necesita al menos 8 caracteres");AUTH.busy=true;render();
+    const r=a==="login"?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});AUTH.busy=false;
+    if(r.error){render();return toast(a==="login"?"Correo o contraseña incorrectos":"No se pudo crear la cuenta: "+(r.error.message||""))}
+    if(!r.data.session){render();return toast("Cuenta creada. Revisa tu correo para confirmarla y vuelve a entrar")}
+    return onSession(r.data.session)}
+  if(a==="qdeep"){if(!need())return;if(pend("analisis",s))return toast("Ya hay un análisis en cola para este evento");await w(ask("analisis",{event:s}),"Análisis pedido: llegará en la siguiente pasada de los agentes");$("#ov").classList.remove("on");return}
+  if(a==="qdevil"){if(!need())return;const sy=$("#s-sym").value.trim().toUpperCase(),th=$("#s-th").value.trim();if(!SYM.test(sy)||!th)return toast("Escribe ticker y tesis");return w(ask("abogado",{sym:sy,thesis:th.slice(0,1200),target:num($("#s-tg").value),stop:num($("#s-st").value)}),"Crítica pedida: llegará en la siguiente pasada")}
+  if(a==="shotload"){const r=S.requests.find(x=>x.id===s);if(!r)return;UI.shot=r.result.positions.filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,80),ticker:p.ticker?String(p.ticker).toUpperCase().slice(0,10):"",qty:num(p.qty),value_eur:num(p.value_eur),pnl_eur:num(p.pnl_eur),pnl_pct:num(p.pnl_pct)}));db.doc("requests/"+s).update({used:true}).catch(()=>{});return render()}
+  if(a==="memadd"){const em=$("#m-email").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(em))return toast("Correo no válido");const r=await sb.from("augur_members").insert({email:em});if(r.error)return toast("No se pudo invitar");toast("Invitado: ya puede crear su cuenta");return loadMembers()}
+  if(a==="memdel"){if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="¿Seguro?";return}await sb.from("augur_members").delete().eq("email",s);return loadMembers()}
+  if(a==="deep")return deep(s);
+  if(a==="deepshow"){const e=S.events.find(x=>x.id===s),an=S.analyses[s];if(e&&an)deepDlg(e,an.text,false);return}
+  if(a==="deepimp"){const rows=s.split(/[;,]+/).map(x=>x.trim().split(/\s+/)).filter(x=>SYM.test(String(x[0]||"").toUpperCase())&&num(x[1])>0).map(x=>x[0].toUpperCase()+" "+num(x[1]));if(!rows.length)return toast("No he podido leer la cartera propuesta");$("#ov").classList.remove("on");location.hash="carteras";setTimeout(()=>{const t=$("#imp");if(t){t.value=rows.join("\n");t.scrollIntoView({block:"center"});t.focus();toast("Cartera cargada: revisa pesos e importe y pulsa Importar")}},80);return}
+  if(a==="tk")return openTicker(s);
+  if(a==="prices")return refreshPrices();
+  if(a==="close")return $("#ov").classList.remove("on");
+  if(a==="sec"){UI.sector=s;return render()}
+  if(a==="sort"){UI.sort=s;return render()}
+  if(a==="pcopy"){const p=S.ports[s];if(!p)return;const txt="Cartera "+(p.label||s)+" ("+day(p.updated)+")\n"+(p.items||[]).map(i=>i.sym+" "+i.w+" %").join("\n")+"\nEscenario "+p.horizon+": "+p.low+" / "+p.base+" / "+p.high+" %";try{await navigator.clipboard.writeText(txt);toast("Cartera copiada")}catch(e){toast("No se pudo copiar")}return}
+  if(a==="shotcancel"){UI.shot=null;return render()}
+  if(a==="simfrom"){$("#ov").classList.remove("on");location.hash="simulacion";setTimeout(()=>{const e=$("#s-sym");if(e){e.value=s;const p=px(s);if(p)$("#s-ent").value=p;$("#s-th").focus()}},60);return}
+  if(!need())return;
+  if(a==="watch"){await w(db.doc("watch/"+s).set({added:today()}),"Añadido a vigilancia");return $("#ov").classList.remove("on")}
+  if(a==="simadd"){await w(simAdd({sym:$("#s-sym").value,amount:$("#s-amt").value,entry:$("#s-ent").value,thesis:$("#s-th").value,target:$("#s-tg").value,stop:$("#s-st").value,event:$("#s-ev").value}));["s-sym","s-ent","s-th","s-tg","s-st"].forEach(i=>{const e=document.getElementById(i);if(e)e.value=""});UI.devil="";return render()}
+  if(a==="devil")return devil();
+  if(a==="simport"){const p=S.ports[s],amt=num($("#amt-"+s).value);if(!p||!amt||amt<=0)return toast("Importe no válido");let n=0;const g=s+"-"+today()+"-"+Date.now().toString(36).slice(-3);for(const i of p.items||[]){if(px(i.sym)){await w(simAdd({sym:i.sym,amount:Math.round(amt*i.w)/100,thesis:"Cartera "+(p.label||s)+": "+(i.why||""),src:"cartera:"+s,group:g,glabel:"Cartera "+(p.label||s),range:{low:p.low,base:p.base,high:p.high}}));n++}}toast(n?n+" posiciones abiertas en simulación"+(n<(p.items||[]).length?" (faltan precios del resto: pulsa Actualizar precios)":""):"Aún no hay precios para esta cartera");return}
+  if(a==="pimport"){const amt=num($("#imp-amt").value),rows=$("#imp").value.split(/\n+/).map(l=>l.trim().split(/[\s,;:]+/)).filter(x=>x[0]).map(x=>({sym:x[0].toUpperCase(),w:num(x[1])})).filter(x=>SYM.test(x.sym)&&x.w>0);if(!amt||amt<=0||!rows.length)return toast("Escribe tickers con su peso y un importe");const tot=rows.reduce((x,r)=>x+r.w,0),g="propia-"+today()+"-"+Date.now().toString(36).slice(-3);let n=0,miss=[];for(const r of rows){if(px(r.sym)){await w(simAdd({sym:r.sym,amount:Math.round(amt*r.w/tot*100)/100,thesis:"Cartera importada",src:"importada",group:g,glabel:"Cartera propia"}));n++}else{miss.push(r.sym);ensureWatch(r.sym)}}toast(n+" abiertas"+(miss.length?" · sin precio aún: "+miss.join(", ")+" (añadidos a vigilancia)":""));return}
+  if(a==="expadd"){const n=$("#e-n").value.trim(),sc=$("#e-s").value.trim(),u=$("#e-u").value.trim();if(!n||!sc)return toast("Nombre y sector son obligatorios");if(u&&!https(u))return toast("El enlace debe empezar por https://");await w(db.collection("experts").add({name:n.slice(0,60),sector:sc.slice(0,40),url:u,where:u?u.replace(/^https:\/\/(www\.)?/,"").split("/")[0]:"",hits:0,misses:0,added:today()}),"Experto añadido");["e-n","e-s","e-u"].forEach(i=>document.getElementById(i).value="");return}
+  if(a==="void")return w(db.doc("sim/"+s).update({void:true}),"Anulada: no cuenta en las estadísticas");
+  if(a==="cfgsave"){const cap=num($("#c-cap").value),rk=num($("#c-risk").value),tg=$("#c-tg").value.split(/[,\s]+/).map(x=>x.replace(/^https?:\/\/t\.me\/(s\/)?/,"").replace(/^@/,"").replace(/\/.*$/,"")).filter(x=>/^[A-Za-z0-9_]{4,40}$/.test(x)).slice(0,15);if(!cap||cap<=0||!rk||rk<=0||rk>5)return toast("Capital mayor que cero y riesgo entre 0 y 5 %");return w(db.doc("meta/config").set({capital:cap,risk:rk,telegram:tg}),"Ajustes guardados")}
+  if(a==="simclose"){const x=num($("#x-"+s).value);if(!x||x<=0)return toast("Indica el precio de salida");const m=$("#m-"+s);return w(db.doc("sim/"+s).update({status:"closed",exit:x,closed:today(),reason:m?m.value:""}),"Posición cerrada; fiabilidad actualizada")}
+  if(a==="realclose"){const x=num($("#rc-"+s).value),p=S.real.find(q=>q.id===s);if(x==null||x<0||!p)return toast("Indica el importe recibido");return w(db.doc("real/"+s).update({status:"closed",proceeds:x,realized:Math.round((x-(p.cost||0))*100)/100,closed:today(),missing:false}),"Posición cerrada: "+eur(x-(p.cost||0)))}
+  if(a==="realadd"){const n=$("#r-n").value.trim(),c=num($("#r-c").value),v=num($("#r-v").value),t=$("#r-t").value.trim().toUpperCase();if(!n||c==null)return toast("Nombre e importe invertido son obligatorios");await w(db.collection("real").add({name:n.slice(0,80),sym:SYM.test(t)?t:"",qty:num($("#r-q").value),cost:c,value:v==null?c:v,status:"open",opened:today(),updated:today(),missing:false}),"Posición añadida");if(SYM.test(t))ensureWatch(t);["r-n","r-t","r-q","r-c","r-v"].forEach(i=>document.getElementById(i).value="");return}
+  if(a==="shotsave")return shotSave().catch(()=>toast("No se pudo guardar"));
+  if(a==="del"){if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="¿Seguro?";return}return w(db.doc(b.dataset.c+"/"+s).delete(),"Borrado")}
+});
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.ac&&e.isTrusted!==false)acShow(e.target);if(e.target.id!=="s-sym")return;const z=sizeFor(e.target.value),el=$("#sz");if(el)el.textContent=z?"Stop sugerido −"+f(z.d,0)+" % · para arriesgar el "+f(CFG().risk,1)+" % de "+f(CFG().capital,0)+" €, importe máximo "+eur(z.amt):""});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#ov").classList.remove("on")});
+fetch("symbols.json").then(r=>r.json()).then(a=>{if(Array.isArray(a))SYMS=a}).catch(()=>{});
+window.addEventListener("scroll",()=>{$("#ac").style.display="none"},true);
+boot();
+</script>
+</body>
+</html>
