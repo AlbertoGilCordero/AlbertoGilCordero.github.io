@@ -548,7 +548,8 @@ async function refreshPrices(){
   if(WEB){if(!db||UI.loading)return;const sy=wanted();if(!sy.length)return toast("No hay valores que actualizar");UI.loading=true;render();let n=0,b=[];
     try{for(let i=0;i<sy.length;i+=6){const r=await sb.rpc("augur_quotes",{syms:sy.slice(i,i+6)});if(r.error)throw r.error;(r.data||[]).forEach(x=>{if(x.error)b.push(x.sym);else n++})}
       const stale=sy.filter(x=>{const t=S.tickers[x];return !b.includes(x)&&(!t||t.vol==null||!(t.c&&t.c.length)||t.updated!==today())});
-      for(let i=0;i<stale.length;i+=3){const r=await sb.rpc("augur_refresh",{syms:stale.slice(i,i+3)});if(r.error)break}
+      const mine=new Set(S.sim.filter(q=>q.status!=="closed").map(q=>q.sym).concat(S.real.filter(q=>q.status!=="closed"&&q.sym).map(q=>q.sym)));stale.sort((x,y)=>(mine.has(y)?1:0)-(mine.has(x)?1:0));
+      for(let i=0;i<stale.length;i+=4)await Promise.all(stale.slice(i,i+4).map(x=>sb.rpc("augur_refresh",{syms:[x]}).then(r=>{if(r.error)b.push(x)},()=>{b.push(x)})));
       await load();for(const x of S.watch)if(S.tickers[x.id.toUpperCase()])await db.doc("watch/"+x.id).delete();
       for(const q of S.sim){const p=px(q.sym);if(q.status!=="closed"&&p&&p>(q.peak||q.entry||0))await db.doc("sim/"+q.id).update({peak:p})}
       toast(n+" valores actualizados"+(b.length?" · sin datos: "+b.join(", "):""))}catch(e){toast(n?n+" actualizados; el resto falló":"No se pudieron cargar precios")}
