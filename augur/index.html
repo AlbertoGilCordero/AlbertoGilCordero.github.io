@@ -13,6 +13,7 @@
 :root{--bg:#0d0f12;--p1:#14171c;--p2:#1b1f26;--ln:#272c35;--tx:#e8e6e1;--mu:#8b919c;--am:#e8a33d;--up:#4cc38a;--dn:#e5604d;--bl:#6ea8fe;--r:10px}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+html,body{overflow-x:hidden;max-width:100%}.ev>div,.xp>div{min-width:0}.tk{flex-wrap:wrap;max-width:100%}.dlg{min-width:0;max-width:100%}
 .num,td.n,th.n{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 a{color:var(--bl);text-decoration:none}a:hover{text-decoration:underline}
 header{position:sticky;top:0;z-index:5;background:rgba(13,15,18,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
@@ -429,7 +430,7 @@ function openTicker(sym,posId){
   ${evs.length?`<h2>Eventos ligados y quién lo dice</h2>${evs.map(e=>`<div style="margin-bottom:10px"><span class="badge b-${esc(e.phase)}">${esc(e.phase)}</span> ${esc(e.title)} <span class="mu num" style="font-size:12px">fuentes ${srcScore(e)}/100</span>${srcHtml(e)}</div>`).join("")}`:""}
   <div style="margin-top:14px"><button class="pri" data-a="simfrom" data-s="${esc(sym)}">Abrir tesis en simulación</button></div>`;
   $("#ov").classList.add("on");
-  TK={sym,rng:"d",pos:posId||null,cache:{},timer:null};const me=TK;tkLoad();if(WEB)sb.rpc("augur_quotes",{syms:[sym]}).then(r=>{const q=(r&&r.data||[])[0];if(TK!==me||!q||typeof q.last!=="number")return;const a=$("#tkpx"),b=$("#tkplan");if(a)a.textContent=f(q.last)+" $";if(b)b.innerHTML=planHtml(sym,q.last)},()=>{});if(WEB)me.timer=setInterval(()=>{if(TK===me&&me.rng==="d"&&!document.hidden)tkLoad()},60000);
+  TK={sym,rng:"d",pos:posId||null,cache:{},timer:null};const me=TK;tkLoad();if(WEB&&sb)sb.rpc("augur_quotes",{syms:[sym]}).then(r=>{const q=(r&&r.data||[])[0];if(TK!==me||!q||typeof q.last!=="number")return;const a=$("#tkpx"),b=$("#tkplan");if(a)a.textContent=f(q.last)+" $";if(b)b.innerHTML=planHtml(sym,q.last)},()=>{});if(WEB)me.timer=setInterval(()=>{if(TK===me&&me.rng==="d"&&!document.hidden)tkLoad()},60000);
 }
 
 /* ---------- vistas ---------- */
