@@ -705,7 +705,7 @@ document.addEventListener("click",async ev=>{
   if(WEB&&["login","signup","forgot","newpass","logout"].includes(a)){
     if(a==="logout"){await sb.auth.signOut();location.reload();return}
     if(a==="newpass"){const p=$("#a-new").value;if(p.length<8)return toast("Mínimo 8 caracteres");const r=await sb.auth.updateUser({password:p});if(r.error)return toast("No se pudo cambiar la contraseña");AUTH.recover=false;toast("Contraseña cambiada");const g=await sb.auth.getSession();return onSession(g.data.session)}
-    const em=$("#a-email").value.trim(),pw=$("#a-pass").value,back=location.origin+location.pathname;if(!/^\S+@\S+\.\S+$/.test(em))return toast("Escribe tu correo");
+    const em=$("#a-email").value.trim(),pw=$("#a-pass").value.trim(),back=location.origin+location.pathname;if(!/^\S+@\S+\.\S+$/.test(em))return toast("Escribe tu correo");
     if(a==="forgot"){const r=await sb.auth.resetPasswordForEmail(em,{redirectTo:back});return toast(r.error?"No se pudo enviar el correo":"Te he enviado un correo para cambiar la contraseña")}
     if(pw.length<8)return toast("La contraseña necesita al menos 8 caracteres");AUTH.busy=true;render();
     const r=a==="login"?await sb.auth.signInWithPassword({email:em,password:pw}):await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});AUTH.busy=false;
